@@ -45,17 +45,17 @@ const LAYER_META: Array<{ id: LayerKey; label: string }> = [
 const HOTSPOTS = [
   {
     id: "hs1",
-    x: 64,
-    y: 636,
-    label: "A · ORIGAMI + CORONA",
-    text: "Origami Cube + Acoustic Corona · 8-fold 棱镜光影折纸与 Chladni 谐波干涉场（零布局回流）",
+    x: 44,
+    y: 656,
+    label: "A · KRESLING + MOIRÉ",
+    text: "Origami Cube + Acoustic Corona · 3 层 Kresling 螺旋折纸塔与 16 阶丝绸莫尔干涉环（零回流）",
   },
   {
     id: "hs2",
-    x: 1004,
-    y: 636,
+    x: 912,
+    y: 656,
     label: "B · 24V POLYMORPH",
-    text: `Polygon Morph · 恒定 ${MORPH_VERTEX_COUNT} 顶点残影重采样形变（Triangle -> Square -> Hex -> Octa -> Star）`,
+    text: `Polygon Morph · 恒定 ${MORPH_VERTEX_COUNT} 顶点双曲弦网包络形变（Triangle -> Square -> Hex -> Octa -> Star）`,
   },
 ] as const;
 
@@ -121,8 +121,7 @@ export const ShowcaseGrid: React.FC = () => {
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Serene warm gallery alabaster cotton gradient (subtle edge vignette only)
-    const sheet = ctx.createRadialGradient(STAGE_WIDTH * 0.5, STAGE_HEIGHT * 0.44, 80, STAGE_WIDTH * 0.5, STAGE_HEIGHT * 0.48, 780);
+    const sheet = ctx.createRadialGradient(STAGE_WIDTH * 0.5, STAGE_HEIGHT * 0.45, 70, STAGE_WIDTH * 0.5, STAGE_HEIGHT * 0.48, 740);
     sheet.addColorStop(0, pal.paper);
     sheet.addColorStop(0.68, pal.bgTop);
     sheet.addColorStop(1, pal.bgBottom);
@@ -189,7 +188,7 @@ export const ShowcaseGrid: React.FC = () => {
           <span className="brand-dot" style={{ backgroundColor: pal.secondaryLight }} />
           <span className="brand-title">GeometricFold</span>
           <span className="brand-sep">/</span>
-          <span className="brand-tag">Specimen 02634</span>
+          <span className="brand-tag">02634</span>
         </div>
 
         <div className="hdr-hud">
@@ -218,13 +217,13 @@ export const ShowcaseGrid: React.FC = () => {
         </div>
       </header>
 
-      <main className="studio-main">
+      <main className="workspace">
         <section
           className="stage-card"
           data-testid="stage-card"
           style={{
             backgroundColor: pal.bgTop,
-            backgroundImage: `radial-gradient(circle at 50% 44%, ${pal.paper} 0%, ${pal.bgTop} 68%, ${pal.bgBottom} 100%)`,
+            backgroundImage: `radial-gradient(circle at 50% 45%, ${pal.paper} 0%, ${pal.bgTop} 68%, ${pal.bgBottom} 100%)`,
           }}
         >
           {zenMode && (
@@ -254,13 +253,13 @@ export const ShowcaseGrid: React.FC = () => {
             >
               <defs>
                 <linearGradient id="poly-fill" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={pal.primary} stopOpacity={0.14} />
-                  <stop offset="100%" stopColor={pal.secondary} stopOpacity={0.05} />
+                  <stop offset="0%" stopColor={pal.primary} stopOpacity={0.11} />
+                  <stop offset="100%" stopColor={pal.secondary} stopOpacity={0.04} />
                 </linearGradient>
               </defs>
 
               <g data-layer="drafting-grid" visibility={layers["drafting-grid"] ? "visible" : "hidden"}>
-                {Array.from({ length: 29 }, (_, i) => (i + 1) * 40).map((gx) => {
+                {Array.from({ length: 26 }, (_, i) => (i + 1) * 40).map((gx) => {
                   const major = gx % 160 === 0;
                   return (
                     <line
@@ -270,12 +269,12 @@ export const ShowcaseGrid: React.FC = () => {
                       x2={gx}
                       y2={STAGE_HEIGHT}
                       stroke={pal.primary}
-                      strokeOpacity={major ? 0.075 : 0.03}
-                      strokeWidth={major ? 0.7 : 0.45}
+                      strokeOpacity={major ? 0.065 : 0.025}
+                      strokeWidth={major ? 0.65 : 0.45}
                     />
                   );
                 })}
-                {Array.from({ length: 17 }, (_, i) => (i + 1) * 40).map((gy) => {
+                {Array.from({ length: 18 }, (_, i) => (i + 1) * 40).map((gy) => {
                   const major = gy % 160 === 0;
                   return (
                     <line
@@ -285,17 +284,16 @@ export const ShowcaseGrid: React.FC = () => {
                       x2={STAGE_WIDTH}
                       y2={gy}
                       stroke={pal.primary}
-                      strokeOpacity={major ? 0.075 : 0.03}
-                      strokeWidth={major ? 0.7 : 0.45}
+                      strokeOpacity={major ? 0.065 : 0.025}
+                      strokeWidth={major ? 0.65 : 0.45}
                     />
                   );
                 })}
 
-                {/* Open architectural gallery pedestals (zero boxed cards) */}
                 {mode === "showcase-grid" && (
                   <>
-                    <line x1={410} y1={164} x2={410} y2={548} stroke={pal.ink} strokeOpacity={0.09} strokeWidth={0.75} strokeDasharray="3 6" />
-                    <line x1={790} y1={164} x2={790} y2={548} stroke={pal.ink} strokeOpacity={0.09} strokeWidth={0.75} strokeDasharray="3 6" />
+                    <line x1={368} y1={164} x2={368} y2={556} stroke={pal.ink} strokeOpacity={0.08} strokeWidth={0.7} strokeDasharray="3 6" />
+                    <line x1={712} y1={164} x2={712} y2={556} stroke={pal.ink} strokeOpacity={0.08} strokeWidth={0.7} strokeDasharray="3 6" />
                     {snap.bays.map((b, idx) => (
                       <g key={b.title} data-testid={`bay-0${idx + 1}`}>
                         <circle
@@ -304,8 +302,8 @@ export const ShowcaseGrid: React.FC = () => {
                           r={b.r}
                           fill="none"
                           stroke={pal.primary}
-                          strokeOpacity={0.11}
-                          strokeWidth={0.75}
+                          strokeOpacity={0.1}
+                          strokeWidth={0.7}
                           strokeDasharray="2 7"
                         />
                         <text
@@ -315,7 +313,7 @@ export const ShowcaseGrid: React.FC = () => {
                           fill={pal.ink}
                           fillOpacity={0.86}
                           fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
-                          fontSize="10.5"
+                          fontSize="10"
                           fontWeight="600"
                           letterSpacing="2"
                         >
@@ -323,12 +321,12 @@ export const ShowcaseGrid: React.FC = () => {
                         </text>
                         <text
                           x={b.x}
-                          y={b.y + 20}
+                          y={b.y + 19}
                           textAnchor="middle"
                           fill={pal.muted}
                           fontFamily="Georgia, serif"
                           fontStyle="italic"
-                          fontSize="11.5"
+                          fontSize="11"
                         >
                           {b.subtitle}
                         </text>
@@ -347,15 +345,15 @@ export const ShowcaseGrid: React.FC = () => {
                       r={snap.origamiCenter.outerR}
                       fill="none"
                       stroke={pal.ink}
-                      strokeOpacity={0.08}
+                      strokeOpacity={0.07}
                       strokeDasharray="2 6"
-                      strokeWidth={0.7}
+                      strokeWidth={0.65}
                     />
                     <ellipse
                       cx={snap.origamiCenter.cx}
                       cy={snap.origamiCenter.baseCy}
                       rx={snap.origamiCenter.shadowRx}
-                      ry={10}
+                      ry={9}
                       fill={pal.ink}
                       fillOpacity={0.065}
                     />
@@ -367,8 +365,8 @@ export const ShowcaseGrid: React.FC = () => {
                         fill={f.fill}
                         fillOpacity={f.opacity}
                         stroke={f.stroke}
-                        strokeOpacity={0.45}
-                        strokeWidth={0.55}
+                        strokeOpacity={0.35}
+                        strokeWidth={0.45}
                         strokeLinejoin="round"
                       />
                     ))}
@@ -377,33 +375,18 @@ export const ShowcaseGrid: React.FC = () => {
 
                 {showWave && (
                   <g data-testid="wave-group">
-                    <polygon
-                      points={snap.waveThirdPoints}
-                      fill={pal.secondary}
-                      fillOpacity={0.055}
-                      stroke={pal.secondary}
-                      strokeOpacity={0.22}
-                      strokeWidth={0.9}
-                      strokeLinejoin="round"
-                    />
-                    <polygon
-                      points={snap.waveEchoPoints}
-                      fill={pal.primary}
-                      fillOpacity={0.065}
-                      stroke={pal.primary}
-                      strokeOpacity={0.32}
-                      strokeWidth={0.95}
-                      strokeLinejoin="round"
-                    />
-                    <polygon
-                      points={snap.waveEnvelopePoints}
-                      fill={pal.primary}
-                      fillOpacity={0.1}
-                      stroke={pal.primary}
-                      strokeOpacity={0.58}
-                      strokeWidth={1.25}
-                      strokeLinejoin="round"
-                    />
+                    {snap.moireLoops.map((loop) => (
+                      <polygon
+                        key={loop.id}
+                        data-moire-id={loop.id}
+                        points={loop.points}
+                        fill="none"
+                        stroke={loop.color}
+                        strokeOpacity={loop.opacity}
+                        strokeWidth={loop.width}
+                        strokeLinejoin="round"
+                      />
+                    ))}
                     {snap.waveRings.map((r, idx) => (
                       <circle
                         key={`wr-${idx}`}
@@ -418,30 +401,7 @@ export const ShowcaseGrid: React.FC = () => {
                         strokeDashoffset={r.dashOffset}
                       />
                     ))}
-                    {snap.waveBars.map((b) => (
-                      <line
-                        key={b.id}
-                        data-wave-id={b.id}
-                        x1={b.x1}
-                        y1={b.y1}
-                        x2={b.x2}
-                        y2={b.y2}
-                        stroke={b.color}
-                        strokeWidth={b.major ? 1.3 : 0.8}
-                        strokeLinecap="round"
-                        opacity={b.opacity}
-                      />
-                    ))}
-                    <circle
-                      cx={snap.waveCenter.cx}
-                      cy={snap.waveCenter.cy}
-                      r={12}
-                      fill={pal.paper}
-                      stroke={pal.secondary}
-                      strokeOpacity={0.65}
-                      strokeWidth={1.1}
-                    />
-                    <circle cx={snap.waveCenter.cx} cy={snap.waveCenter.cy} r={3} fill={pal.primary} />
+                    <circle cx={snap.waveCenter.cx} cy={snap.waveCenter.cy} r={3.2} fill={pal.secondary} />
                   </g>
                 )}
 
@@ -453,8 +413,8 @@ export const ShowcaseGrid: React.FC = () => {
                         points={pts}
                         fill="none"
                         stroke={pal.primary}
-                        strokeOpacity={0.22 - idx * 0.06}
-                        strokeWidth={0.85}
+                        strokeOpacity={0.2 - idx * 0.07}
+                        strokeWidth={0.75}
                         strokeLinejoin="round"
                       />
                     ))}
@@ -465,9 +425,9 @@ export const ShowcaseGrid: React.FC = () => {
                         y1={ch.y1}
                         x2={ch.x2}
                         y2={ch.y2}
-                        stroke={pal.primary}
-                        strokeOpacity={0.12}
-                        strokeWidth={0.6}
+                        stroke={ch.heavy ? pal.primary : pal.secondary}
+                        strokeOpacity={ch.heavy ? 0.16 : 0.09}
+                        strokeWidth={0.55}
                       />
                     ))}
                     <polygon
@@ -482,19 +442,10 @@ export const ShowcaseGrid: React.FC = () => {
                     <polygon
                       points={snap.polyInnerAttr}
                       fill={pal.secondary}
-                      fillOpacity={0.08}
+                      fillOpacity={0.06}
                       stroke={pal.secondary}
-                      strokeOpacity={0.65}
-                      strokeWidth={1.05}
-                      strokeLinejoin="round"
-                    />
-                    <polygon
-                      points={snap.polyCoreAttr}
-                      fill={pal.tertiary}
-                      fillOpacity={0.14}
-                      stroke={pal.tertiary}
-                      strokeOpacity={0.58}
-                      strokeWidth={0.95}
+                      strokeOpacity={0.45}
+                      strokeWidth={0.85}
                       strokeLinejoin="round"
                     />
                     {snap.polyPoints.map((p, idx) => (
@@ -503,7 +454,7 @@ export const ShowcaseGrid: React.FC = () => {
                         data-vertex-id={`V${idx + 1}`}
                         cx={p.x}
                         cy={p.y}
-                        r={idx % 4 === 0 ? 2.6 : 1.5}
+                        r={idx % 4 === 0 ? 2.4 : 1.35}
                         fill={idx % 4 === 0 ? pal.secondary : pal.primary}
                         fillOpacity={0.85}
                       />
@@ -514,52 +465,38 @@ export const ShowcaseGrid: React.FC = () => {
 
               <g data-layer="phase-telemetry" visibility={layers["phase-telemetry"] ? "visible" : "hidden"}>
                 <text
-                  x={64}
-                  y={64}
+                  x={44}
+                  y={58}
                   fill={pal.ink}
                   fontFamily="Georgia, 'Times New Roman', serif"
                   fontStyle="italic"
-                  fontSize="28"
-                  letterSpacing="0.8"
+                  fontSize="24"
+                  letterSpacing="0.6"
                 >
                   {modeObj.label}
                 </text>
                 <text
-                  x={66}
-                  y={86}
+                  x={45}
+                  y={78}
                   fill={pal.muted}
                   fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
-                  fontSize="10"
-                  letterSpacing="2.2"
+                  fontSize="9.5"
+                  letterSpacing="2"
                 >
                   {modeObj.subtitle}
                 </text>
-                <g transform="translate(1092, 58)">
+                <g transform="translate(990, 52)">
                   {[0, 1, 2, 3].map((dotIdx) => (
                     <circle
                       key={dotIdx}
-                      cx={dotIdx * 15}
+                      cx={dotIdx * 14}
                       cy={0}
-                      r={2.8}
+                      r={2.5}
                       fill={dotIdx <= phaseIndex ? pal.secondary : pal.primary}
-                      fillOpacity={dotIdx <= phaseIndex ? 0.9 : 0.2}
+                      fillOpacity={dotIdx <= phaseIndex ? 0.88 : 0.18}
                     />
                   ))}
                 </g>
-                <text
-                  data-testid="stage-telemetry"
-                  x={600}
-                  y={688}
-                  textAnchor="middle"
-                  fill={pal.ink}
-                  fillOpacity={0.44}
-                  fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
-                  fontSize="9.5"
-                  fontWeight="500"
-                  letterSpacing="2.2"
-                >
-                  {`GEOMETRICFOLD  ·  ${mode.toUpperCase()}  ·  ${snap.polyPoints.length}V  ·  SEED ${seed}`}
-                </text>
               </g>
 
               {HOTSPOTS.map((hs) => {
@@ -572,18 +509,18 @@ export const ShowcaseGrid: React.FC = () => {
                     style={{ cursor: "pointer" }}
                     onClick={() => setActiveHotspot(hs.id)}
                   >
-                    <rect x={hs.x - 10} y={hs.y - 12} width={152} height={24} fill="transparent" />
-                    <line x1={hs.x - 5} y1={hs.y} x2={hs.x + 5} y2={hs.y} stroke={isActive ? pal.secondary : pal.ink} strokeOpacity={isActive ? 0.9 : 0.35} strokeWidth={1} />
-                    <line x1={hs.x} y1={hs.y - 5} x2={hs.x} y2={hs.y + 5} stroke={isActive ? pal.secondary : pal.ink} strokeOpacity={isActive ? 0.9 : 0.35} strokeWidth={1} />
+                    <rect x={hs.x - 10} y={hs.y - 12} width={144} height={24} fill="transparent" />
+                    <line x1={hs.x - 4} y1={hs.y} x2={hs.x + 4} y2={hs.y} stroke={isActive ? pal.secondary : pal.ink} strokeOpacity={isActive ? 0.9 : 0.35} strokeWidth={1} />
+                    <line x1={hs.x} y1={hs.y - 4} x2={hs.x} y2={hs.y + 4} stroke={isActive ? pal.secondary : pal.ink} strokeOpacity={isActive ? 0.9 : 0.35} strokeWidth={1} />
                     <text
-                      x={hs.x + 12}
+                      x={hs.x + 10}
                       y={hs.y + 3.5}
                       fill={pal.ink}
-                      fillOpacity={isActive ? 0.92 : 0.45}
+                      fillOpacity={isActive ? 0.9 : 0.45}
                       fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
-                      fontSize="9.5"
+                      fontSize="9"
                       fontWeight={isActive ? "600" : "400"}
-                      letterSpacing="1.6"
+                      letterSpacing="1.5"
                     >
                       {hs.label}
                     </text>
@@ -592,90 +529,77 @@ export const ShowcaseGrid: React.FC = () => {
               })}
             </svg>
           </div>
+
+          <div className="floating-transport">
+            <button
+              type="button"
+              data-testid="play-btn"
+              className="primary-pill"
+              disabled={reducedMotion}
+              onClick={() => setPlaying((p) => !p)}
+            >
+              {playing ? "Pause" : "Play"}
+            </button>
+            <button
+              type="button"
+              data-testid="reset-btn"
+              className="text-btn"
+              onClick={() => {
+                setPlaying(false);
+                setT(0.0);
+              }}
+            >
+              Reset
+            </button>
+            <div className="pill-sep" />
+            <span className="time-readout">{`${t.toFixed(2)}s`}</span>
+            <input
+              data-testid="time-slider"
+              className="hairline-slider"
+              type="range"
+              min={0}
+              max={DURATION_SEC}
+              step={0.1}
+              value={t}
+              onChange={(e) => {
+                setPlaying(false);
+                setT(clampTime(Number(e.target.value)));
+              }}
+            />
+            <span className="time-readout">{`${DURATION_SEC.toFixed(1)}s`}</span>
+            <div className="pill-sep" />
+            <button
+              type="button"
+              data-testid="speed-btn"
+              className="text-btn"
+              onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}
+            >
+              {`${speed}x`}
+            </button>
+          </div>
         </section>
 
-        <footer className="studio-dock">
-          <div className="dock-bar main-bar">
-            <div className="transport-cluster">
-              <button
-                type="button"
-                data-testid="play-btn"
-                className="primary-pill"
-                disabled={reducedMotion}
-                onClick={() => setPlaying((p) => !p)}
-              >
-                {playing ? "Pause" : "Play"}
-              </button>
-              <button
-                type="button"
-                data-testid="reset-btn"
-                className="text-btn"
-                onClick={() => {
-                  setPlaying(false);
-                  setT(0.0);
-                }}
-              >
-                Reset
-              </button>
-              <button
-                type="button"
-                data-testid="speed-btn"
-                className="text-btn"
-                onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}
-              >
-                {`Speed: ${speed}x`}
-              </button>
-              <button
-                type="button"
-                data-testid="reduced-btn"
-                className={reducedMotion ? "text-btn active" : "text-btn"}
-                onClick={handleToggleReduced}
-              >
-                {`Reduced: ${reducedMotion ? "ON" : "OFF"}`}
-              </button>
-            </div>
-
-            <div className="rail-divider" />
-
-            <div className="timeline-track">
-              <span className="time-readout">{`${t.toFixed(2)}s`}</span>
-              <input
-                data-testid="time-slider"
-                className="hairline-slider"
-                type="range"
-                min={0}
-                max={DURATION_SEC}
-                step={0.1}
-                value={t}
-                onChange={(e) => {
-                  setPlaying(false);
-                  setT(clampTime(Number(e.target.value)));
-                }}
-              />
-              <span className="time-readout">{`${DURATION_SEC.toFixed(1)}s`}</span>
+        <aside className="inspector-rail">
+          <div className="rail-section">
+            <span className="rail-lbl">Mode</span>
+            <div className="grid-2col">
+              {MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  data-testid={`mode-${m.id}`}
+                  className={mode === m.id ? "rail-btn active" : "rail-btn"}
+                  onClick={() => setMode(m.id)}
+                >
+                  {m.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="dock-bar sub-bar">
-            <div className="rail-group">
-              <span className="rail-lbl">Mode</span>
-              <div className="seg-rail">
-                {MODES.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    data-testid={`mode-${m.id}`}
-                    className={mode === m.id ? "seg-item active" : "seg-item"}
-                    onClick={() => setMode(m.id)}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="rail-group">
-              <span className="rail-lbl">Finish</span>
+          <div className="rail-section">
+            <div className="rail-row-between">
+              <span className="rail-lbl">Paper & Ink</span>
               <div className="palette-swatches" aria-label="Material Finish">
                 {ATELIER_PALETTES.map((item) => (
                   <button
@@ -689,69 +613,82 @@ export const ShowcaseGrid: React.FC = () => {
                 ))}
               </div>
             </div>
+          </div>
 
-            <div className="rail-group">
-              <span className="rail-lbl">Marks</span>
-              <div className="btn-grid seg-rail">
-                {BOOKMARKS.map((bm) => (
-                  <button
-                    key={bm.id}
-                    type="button"
-                    data-testid={bm.id}
-                    className="seg-item"
-                    onClick={() => {
-                      setPlaying(false);
-                      setT(bm.t);
-                    }}
-                  >
-                    {bm.label}
-                  </button>
-                ))}
-              </div>
+          <div className="rail-section">
+            <span className="rail-lbl">Keyframes</span>
+            <div className="btn-grid seg-rail">
+              {BOOKMARKS.map((bm) => (
+                <button
+                  key={bm.id}
+                  type="button"
+                  data-testid={bm.id}
+                  className="seg-item"
+                  onClick={() => {
+                    setPlaying(false);
+                    setT(bm.t);
+                  }}
+                >
+                  {bm.label}
+                </button>
+              ))}
             </div>
+          </div>
 
-            <div className="rail-group">
-              <span className="rail-lbl">Layers</span>
-              <div className="seg-rail">
-                {LAYER_META.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    data-testid={`layer-${l.id}`}
-                    className={layers[l.id] ? "seg-item active" : "seg-item"}
-                    onClick={() => handleToggleLayer(l.id)}
-                  >
-                    {l.label}
-                  </button>
-                ))}
-              </div>
+          <div className="rail-section">
+            <span className="rail-lbl">Layers</span>
+            <div className="seg-rail">
+              {LAYER_META.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  data-testid={`layer-${l.id}`}
+                  className={layers[l.id] ? "seg-item active" : "seg-item"}
+                  onClick={() => handleToggleLayer(l.id)}
+                >
+                  {l.label}
+                </button>
+              ))}
             </div>
+          </div>
 
-            <div className="rail-group">
+          <div className="rail-section">
+            <div className="rail-row-between">
               <span className="rail-lbl">Seed</span>
-              <div className="seg-rail">
-                {[203445, 314, 512].map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    data-testid={`seed-${s}`}
-                    className={seed === s ? "seg-item active" : "seg-item"}
-                    onClick={() => setSeed(s)}
-                  >
-                    {`${s}`}
-                  </button>
-                ))}
-              </div>
+              <button
+                type="button"
+                data-testid="reduced-btn"
+                className={reducedMotion ? "mini-toggle active" : "mini-toggle"}
+                onClick={handleToggleReduced}
+              >
+                {`Reduced: ${reducedMotion ? "ON" : "OFF"}`}
+              </button>
+            </div>
+            <div className="seg-rail">
+              {[203445, 314, 512].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  data-testid={`seed-${s}`}
+                  className={seed === s ? "seg-item active" : "seg-item"}
+                  onClick={() => setSeed(s)}
+                >
+                  {`#${s}`}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="dock-bar spec-bar">
-            <span className="spec-lbl">SPEC</span>
-            <span className="inspector-inline" data-testid="inspector-text">
+          <div className="rail-section spec-section">
+            <span className="rail-lbl">Active Spec</span>
+            <p className="inspector-inline" data-testid="inspector-text">
               {hotspotText}
-            </span>
+            </p>
+            <div className="meta-footnote" data-testid="stage-telemetry">
+              {`GEOMETRICFOLD · ${mode.toUpperCase()} · ${snap.polyPoints.length}V`}
+            </div>
           </div>
-        </footer>
+        </aside>
       </main>
     </div>
   );
