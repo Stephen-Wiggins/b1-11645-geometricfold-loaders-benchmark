@@ -1,0 +1,39 @@
+{
+  "benchmarkId": "11645",
+  "problemCode": "02634",
+  "brand": "GeometricFold Loaders #11645",
+  "seed": 203445,
+  "alternativeSeeds": [314, 512],
+  "durationSec": 8.0,
+  "viewBox": { "width": 840, "height": 540, "cx": 420, "cy": 270 },
+  "morphVertexCount": 24,
+  "palette": {
+    "headerBg": "#132A23",
+    "headerFg": "#F8FAFC",
+    "pageBg": "#F4F1EA",
+    "panelBg": "#FFFFFF",
+    "accentTeal": "#0F766E",
+    "accentTerracotta": "#C2410C",
+    "inkPrimary": "#132A23",
+    "inkMuted": "#334155"
+  },
+  "modes": [
+    { "id": "showcase-grid", "label": "Showcase Grid (3-in-1)", "bg": "#FBF9F4" },
+    { "id": "origami-cube", "label": "Origami Cube Fold", "bg": "#F5F7F4" },
+    { "id": "pulse-wave", "label": "Acoustic Pulse Wave", "bg": "#F2F8F7" },
+    { "id": "poly-morph", "label": "Polygon Morph Beacon", "bg": "#FBF6F1" }
+  ],
+  "layers": ["drafting-grid", "loader-geometry", "phase-telemetry"],
+  "bookmarks": [
+    { "id": "bm-0", "label": "Fold Zero", "t": 0.0 },
+    { "id": "bm-1", "label": "Triangle/Cube", "t": 2.0 },
+    { "id": "bm-2", "label": "Hex Harmonic", "t": 4.0 },
+    { "id": "bm-3", "label": "Octa Surge", "t": 6.0 },
+    { "id": "bm-4", "label": "Star Finale", "t": 8.0 }
+  ],
+  "verificationVectors": [
+    { "name": "baseline", "seed": 203445, "mode": "showcase-grid", "t": 2.0 },
+    { "name": "nonblocking_multi_loader", "seed": 314, "mode": "showcase-grid", "maxClickLatencyMs": 50 },
+    { "name": "zero_reflow_reset", "seed": 512, "reducedMotion": true, "expectedReflowPx": 0, "expectedT": 0.0 }
+  ]
+}

@@ -1,0 +1,41 @@
+name: CI Verify B1-11645 GeometricFold Loaders (#02634)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-11645-geometricfold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies cleanly
+        working-directory: 03_solution
+        run: npm ci
+      - name: TypeScript typecheck & production build
+        working-directory: 03_solution
+        run: |
+          npm run typecheck
+          npm run build
+      - name: Install Playwright Chromium
+        working-directory: 03_solution
+        run: npx playwright install --with-deps chromium
+      - name: Run 36-point automated Visual/Functional/Quantitative rubric
+        run: node 04_rubric/verify_rubric.mjs --strict --report 04_rubric/rubric_report.json
+      - name: Run provenance, license & uniqueness check
+        run: node 04_rubric/provenance_dedup_check.mjs --strict
+      - name: Build single-file offline bundle
+        run: node 04_rubric/offline.mjs
+      - name: Upload verification screenshots & rubric report
+        uses: actions/upload-artifact@v4
+        with:
+          name: b1-11645-geometricfold-artifacts
+          path: |
+            04_rubric/screenshots/*.png
+            04_rubric/rubric_report.json
+            04_rubric/provenance_report.json

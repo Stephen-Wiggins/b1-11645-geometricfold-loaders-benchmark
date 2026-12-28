@@ -1,0 +1,189 @@
+{
+  "benchmark": "B1-11645 GeometricFold Loaders",
+  "total": 36,
+  "passed": 36,
+  "failed": 0,
+  "all_passed": true,
+  "results": [
+    {
+      "id": "Q-10",
+      "status": "PASS",
+      "detail": "inputsChecksumMatch=true"
+    },
+    {
+      "id": "Q-09",
+      "status": "PASS",
+      "detail": "tscAndViteBuildExit0=true"
+    },
+    {
+      "id": "V-01",
+      "status": "PASS",
+      "detail": "hdrBg=rgb(19, 42, 35)"
+    },
+    {
+      "id": "V-08",
+      "status": "PASS",
+      "detail": "borderTop=rgb(15, 118, 110)"
+    },
+    {
+      "id": "V-02",
+      "status": "PASS",
+      "detail": "hud=t=2.0s / 8.0s/Layers: 3 / 3"
+    },
+    {
+      "id": "V-03",
+      "status": "PASS",
+      "detail": "showcaseBays=true"
+    },
+    {
+      "id": "V-04",
+      "status": "PASS",
+      "detail": "vertices=24"
+    },
+    {
+      "id": "Q-02",
+      "status": "PASS",
+      "detail": "vertices=24"
+    },
+    {
+      "id": "V-05",
+      "status": "PASS",
+      "detail": "hotspots=2"
+    },
+    {
+      "id": "V-09",
+      "status": "PASS",
+      "detail": "bookmarks=5"
+    },
+    {
+      "id": "V-12",
+      "status": "PASS",
+      "detail": "hdr=14.51:1, body=13.46:1"
+    },
+    {
+      "id": "V-10",
+      "status": "PASS",
+      "detail": "1440=1440, 1280=1280"
+    },
+    {
+      "id": "F-14",
+      "status": "PASS",
+      "detail": "morphChanged=true, rewindExact=true"
+    },
+    {
+      "id": "Q-05",
+      "status": "PASS",
+      "detail": "reflowDelta=0.00, clickMs=28"
+    },
+    {
+      "id": "F-13",
+      "status": "PASS",
+      "detail": "seedChanged=true"
+    },
+    {
+      "id": "Q-03",
+      "status": "PASS",
+      "detail": "first=Phase: Fold Zero"
+    },
+    {
+      "id": "Q-04",
+      "status": "PASS",
+      "detail": "last=Phase: Star Lock"
+    },
+    {
+      "id": "F-04",
+      "status": "PASS",
+      "detail": "bmLast=Phase: Star Lock"
+    },
+    {
+      "id": "F-05",
+      "status": "PASS",
+      "detail": "Phase: Fold Zero->Phase: Star Lock"
+    },
+    {
+      "id": "F-02",
+      "status": "PASS",
+      "detail": "afterReset=t=0.0s / 8.0s"
+    },
+    {
+      "id": "F-01",
+      "status": "PASS",
+      "detail": "clk600ms_1x=0.6s"
+    },
+    {
+      "id": "F-03",
+      "status": "PASS",
+      "detail": "speed=Speed: 2x, 1x=0.6s, 2x=1.2s"
+    },
+    {
+      "id": "F-06",
+      "status": "PASS",
+      "detail": "hs1=Origami Cube + Acoustic Wave · 固定 viewBox 纯合成属性驱动，零布局回流"
+    },
+    {
+      "id": "F-07",
+      "status": "PASS",
+      "detail": "hs2=Polygon Morph · 恒定 24 顶点周向重采样插值（Triangle→Square→Hex→Oct→Star）"
+    },
+    {
+      "id": "F-08",
+      "status": "PASS",
+      "detail": "l0Hidden=true"
+    },
+    {
+      "id": "F-09",
+      "status": "PASS",
+      "detail": "l1Hidden=true"
+    },
+    {
+      "id": "F-10",
+      "status": "PASS",
+      "detail": "l2Hidden=true"
+    },
+    {
+      "id": "V-07",
+      "status": "PASS",
+      "detail": "all 3 layers hidden cleanly"
+    },
+    {
+      "id": "Q-06",
+      "status": "PASS",
+      "detail": "hud=Layers: 0 / 3"
+    },
+    {
+      "id": "F-11",
+      "status": "PASS",
+      "detail": "file=geometricfold-11645-showcase-grid.svg, exact=true"
+    },
+    {
+      "id": "Q-07",
+      "status": "PASS",
+      "detail": "bytes=9320, exact=true"
+    },
+    {
+      "id": "V-06",
+      "status": "PASS",
+      "detail": "reduced=Reduced Motion: ON"
+    },
+    {
+      "id": "F-12",
+      "status": "PASS",
+      "detail": "playDisabled=true"
+    },
+    {
+      "id": "V-11",
+      "status": "PASS",
+      "detail": "mobSW=390/390"
+    },
+    {
+      "id": "Q-08",
+      "status": "PASS",
+      "detail": "desk1440=1440, desk1280=1280, mob=390"
+    },
+    {
+      "id": "Q-01",
+      "status": "PASS",
+      "detail": "consoleErr=0, pageErr=0"
+    }
+  ]
+}

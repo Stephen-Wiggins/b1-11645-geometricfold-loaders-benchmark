@@ -1,0 +1,23 @@
+{
+  "benchmarkId": "11645",
+  "brand": "GeometricFold Loaders #11645",
+  "spec_sha256": "d3b39138acf5b738e82647578e1f7bf197b184d2fe4ce8925b96645ace1fa1e0",
+  "blueprint_sha256": "7620a54fb36f57c54fcaff08719c9747ca709236fa56625c62acf86e185918ff",
+  "sha256sums_valid": true,
+  "gpl_violations": [],
+  "external_url_violations": [],
+  "secret_violations": [],
+  "privacy_flags": [],
+  "peers": [
+    {
+      "gameId": "11651-kineticpulse",
+      "sha256": "b1_11651_orbital_reference"
+    },
+    {
+      "gameId": "11642-kineticorb",
+      "sha256": "a0e782971b3cdefc63c79cc0650e568a3d93a4f7c769c4bc7bbc5a572879bad4"
+    }
+  ],
+  "unique": true,
+  "checked_at": "2026-12-28T12:04:18.470Z"
+}
