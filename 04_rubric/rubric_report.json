@@ -28,7 +28,7 @@
     {
       "id": "V-02",
       "status": "PASS",
-      "detail": "hud=t=2.0s / 8.0s/Layers: 3 / 3"
+      "detail": "hud=t=2.5s / 8.0s/Layers: 3 / 3"
     },
     {
       "id": "V-03",
@@ -158,7 +158,7 @@
     {
       "id": "Q-07",
       "status": "PASS",
-      "detail": "bytes=9320, exact=true"
+      "detail": "bytes=16187, exact=true"
     },
     {
       "id": "V-06",

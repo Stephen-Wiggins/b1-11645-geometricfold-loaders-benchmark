@@ -3,6 +3,7 @@ export type LoaderMode = "showcase-grid" | "origami-cube" | "pulse-wave" | "poly
 export interface ModeConfig {
   id: LoaderMode;
   label: string;
+  subtitle: string;
   bg: string;
   phaseLabel: (t: number) => string;
 }
@@ -14,24 +15,28 @@ export const MODES: ModeConfig[] = [
   {
     id: "showcase-grid",
     label: "Showcase Grid (3-in-1)",
+    subtitle: "Swiss architectural non-blocking kinetic geometry triad",
     bg: "#FBF9F4",
     phaseLabel: (t) => (t < 2.0 ? "Fold Zero" : t < 4.0 ? "Tri-Sync" : t < 6.0 ? "Harmonic" : "Star Lock"),
   },
   {
     id: "origami-cube",
     label: "Origami Cube Fold",
+    subtitle: "Depth-sorted isometric polyhedron with hinged crease wings",
     bg: "#F5F7F4",
     phaseLabel: (t) => (t < 2.0 ? "Unfold" : t < 4.0 ? "Iso Twist" : t < 6.0 ? "Crease Lock" : "Closed Cube"),
   },
   {
     id: "pulse-wave",
     label: "Acoustic Pulse Wave",
+    subtitle: "Dual-harmonic radial petals & continuous phase envelope",
     bg: "#F2F8F7",
     phaseLabel: (t) => (t < 2.0 ? "Strike" : t < 4.0 ? "Resonance" : t < 6.0 ? "Decay" : "Steady Wave"),
   },
   {
     id: "poly-morph",
     label: "Polygon Morph Beacon",
+    subtitle: "Triple-nested 24-vertex uniform topological morphing",
     bg: "#FBF6F1",
     phaseLabel: (t) => (t < 2.0 ? "Triangle->Square" : t < 4.0 ? "Hex Morph" : t < 6.0 ? "Octa Expand" : "5-Point Star"),
   },
@@ -75,12 +80,14 @@ export function computePolyMorphPoints(
   radius: number,
   t: number,
   seed: number,
+  scale = 1,
+  phaseShift = 0,
 ): Array<{ x: number; y: number }> {
-  const u = (clampTime(t) / DURATION_SEC) * 4; // 0..4 across 5 key shapes
+  const u = (clampTime(t) / DURATION_SEC) * 4;
   const seg = Math.min(3, Math.floor(u));
   const frac = u - seg;
   const ease = frac * frac * (3 - 2 * frac);
-  const spin = (t / DURATION_SEC) * Math.PI * 0.65 + seededPhase(seed, 1) * 0.4;
+  const spin = (t / DURATION_SEC) * Math.PI * 0.65 + seededPhase(seed, 1) * 0.4 + phaseShift;
 
   const shapeRadiusAt = (shapeIdx: number, theta: number): number => {
     if (shapeIdx === 0) return regularPolygonRadius(theta, 3, radius * 1.04);
@@ -95,7 +102,7 @@ export function computePolyMorphPoints(
     const theta = (i / MORPH_VERTEX_COUNT) * Math.PI * 2 - Math.PI / 2;
     const r0 = shapeRadiusAt(seg, theta);
     const r1 = shapeRadiusAt(seg + 1, theta);
-    const r = r0 * (1 - ease) + r1 * ease;
+    const r = (r0 * (1 - ease) + r1 * ease) * scale;
     const a = theta + spin;
     pts.push({
       x: Number((cx + Math.cos(a) * r).toFixed(2)),
@@ -109,7 +116,9 @@ export interface OrigamiFacet {
   id: string;
   points: string;
   fill: string;
+  stroke: string;
   opacity: number;
+  depth: number;
 }
 
 export function computeOrigamiCubeFacets(
@@ -120,28 +129,80 @@ export function computeOrigamiCubeFacets(
   seed: number,
 ): OrigamiFacet[] {
   const phase = (clampTime(t) / DURATION_SEC) * Math.PI * 2 + seededPhase(seed, 2) * 0.35;
-  const yaw = 0.62 + phase * 0.35;
-  const pitch = 0.56 + 0.14 * Math.sin(phase * 2);
-  const foldSpread = 0.96 + 0.14 * Math.sin(phase * 2);
+  const yaw = 0.65 + phase;
+  const pitch = 0.56 + 0.12 * Math.sin(phase * 2); // looking down onto top face
+  const floatY = Math.sin(phase * 2) * 5;
+  const wingOpen = 0.5 - 0.5 * Math.cos(phase * 2); // 0..1 smooth fold/unfold
 
-  const proj = (vx: number, vy: number, vz: number): [number, number] => {
-    const x1 = vx * Math.cos(yaw) - vz * Math.sin(yaw);
-    const z1 = vx * Math.sin(yaw) + vz * Math.cos(yaw);
+  const rot = (vx: number, vy: number, vz: number): { x: number; y: number; z: number } => {
+    // Rotate around Y (yaw)
+    const x1 = vx * Math.cos(yaw) + vz * Math.sin(yaw);
+    const z1 = -vx * Math.sin(yaw) + vz * Math.cos(yaw);
+    // Rotate around X (pitch, positive tilts top toward camera +z)
     const y2 = vy * Math.cos(pitch) - z1 * Math.sin(pitch);
-    return [Number((cx + x1 * size * foldSpread).toFixed(2)), Number((cy + y2 * size * foldSpread).toFixed(2))];
+    const z2 = vy * Math.sin(pitch) + z1 * Math.cos(pitch);
+    return { x: x1, y: -y2, z: z2 };
   };
 
-  const flapAngle = 0.25 * Math.sin(phase * 2);
-  const top = [proj(-0.5, -0.5 - flapAngle * 0.35, -0.5), proj(0.5, -0.5, -0.5), proj(0.5, -0.5, 0.5), proj(-0.5, -0.5, 0.5)];
-  const front = [proj(-0.5, -0.5, 0.5), proj(0.5, -0.5, 0.5), proj(0.5, 0.5, 0.5), proj(-0.5, 0.5, 0.5)];
-  const right = [proj(0.5, -0.5, 0.5), proj(0.5, -0.5, -0.5), proj(0.5, 0.5, -0.5), proj(0.5, 0.5, 0.5)];
-  const crease = [proj(-0.5, 0.5, -0.5), proj(0.5, 0.5, -0.5), proj(0.5, 0.5, 0.5), proj(-0.5, 0.5, 0.5)];
+  const proj = (vx: number, vy: number, vz: number) => {
+    const r = rot(vx, vy, vz);
+    return {
+      x: Number((cx + r.x * size).toFixed(2)),
+      y: Number((cy + floatY + r.y * size).toFixed(2)),
+      z: r.z,
+    };
+  };
 
-  const fmt = (arr: Array<[number, number]>) => arr.map(([x, y]) => `${x},${y}`).join(" ");
-  return [
-    { id: "origami-base", points: fmt(crease), fill: "#CBD5E1", opacity: 0.55 },
-    { id: "origami-front", points: fmt(front), fill: "#0F766E", opacity: 0.88 },
-    { id: "origami-right", points: fmt(right), fill: "#C2410C", opacity: 0.84 },
-    { id: "origami-top", points: fmt(top), fill: "#132A23", opacity: 0.92 },
+  const h = 0.4;
+  const cubeFaces: Array<{
+    id: string;
+    normal: [number, number, number];
+    verts: Array<[number, number, number]>;
+    fill: string;
+    stroke: string;
+    opacity: number;
+  }> = [
+    { id: "origami-top", normal: [0, 1, 0], verts: [[-h, h, -h], [h, h, -h], [h, h, h], [-h, h, h]], fill: "url(#cube-pine)", stroke: "#132A23", opacity: 0.96 },
+    { id: "origami-bottom", normal: [0, -1, 0], verts: [[-h, -h, h], [h, -h, h], [h, -h, -h], [-h, -h, -h]], fill: "#CBD5E1", stroke: "#475569", opacity: 0.9 },
+    { id: "origami-front", normal: [0, 0, 1], verts: [[-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h]], fill: "url(#cube-teal)", stroke: "#132A23", opacity: 0.95 },
+    { id: "origami-back", normal: [0, 0, -1], verts: [[h, -h, -h], [-h, -h, -h], [-h, h, -h], [h, h, -h]], fill: "url(#cube-teal)", stroke: "#132A23", opacity: 0.95 },
+    { id: "origami-right", normal: [1, 0, 0], verts: [[h, -h, h], [h, -h, -h], [h, h, -h], [h, h, h]], fill: "url(#cube-terra)", stroke: "#132A23", opacity: 0.94 },
+    { id: "origami-left", normal: [-1, 0, 0], verts: [[-h, -h, -h], [-h, -h, h], [-h, h, h], [-h, h, -h]], fill: "url(#cube-terra)", stroke: "#132A23", opacity: 0.94 },
   ];
+
+  const out: OrigamiFacet[] = [];
+  for (const f of cubeFaces) {
+    const rn = rot(f.normal[0], f.normal[1], f.normal[2]);
+    if (rn.z <= 0.01) continue; // strict backface culling
+    const pts = f.verts.map(([x, y, z]) => proj(x, y, z));
+    out.push({
+      id: f.id,
+      points: pts.map((p) => `${p.x},${p.y}`).join(" "),
+      fill: f.fill,
+      stroke: f.stroke,
+      opacity: f.opacity,
+      depth: pts.reduce((a, p) => a + p.z, 0) / pts.length,
+    });
+  }
+
+  // Two crisp hinged origami wing triangles unfolding symmetrically above the top edge
+  const wLift = 0.22 + wingOpen * 0.32;
+  const wSpan = 0.34 + wingOpen * 0.24;
+  const wings: Array<{ id: string; verts: Array<[number, number, number]>; fill: string }> = [
+    { id: "origami-wing-l", verts: [[-h, h, -h], [-h, h, h], [-h - wSpan * 0.45, h + wLift, 0]], fill: "url(#cube-brass)" },
+    { id: "origami-wing-r", verts: [[h, h, -h], [h, h, h], [h + wSpan * 0.45, h + wLift, 0]], fill: "url(#cube-brass)" },
+  ];
+  for (const w of wings) {
+    const pts = w.verts.map(([x, y, z]) => proj(x, y, z));
+    out.push({
+      id: w.id,
+      points: pts.map((p) => `${p.x},${p.y}`).join(" "),
+      fill: w.fill,
+      stroke: "#132A23",
+      opacity: 0.9,
+      depth: pts.reduce((a, p) => a + p.z, 0) / pts.length - 0.05,
+    });
+  }
+
+  return out.sort((a, b) => a.depth - b.depth);
 }

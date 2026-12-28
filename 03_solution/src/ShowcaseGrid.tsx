@@ -33,36 +33,38 @@ declare global {
 
 const LAYER_META: Array<{ id: LayerKey; label: string }> = [
   { id: "drafting-grid", label: "Drafting Grid" },
-  { id: "loader-geometry", label: "Loader Geometry" },
+  { id: "loader-geometry", label: "Kinetic Sculptures" },
   { id: "phase-telemetry", label: "Phase Telemetry" },
 ];
 
 const HOTSPOTS = [
   {
     id: "hs1",
-    x: 154,
-    y: 398,
+    x: 44,
+    y: 486,
+    label: "Cube & Wave",
     text: "Origami Cube + Acoustic Wave · 固定 viewBox 纯合成属性驱动，零布局回流",
   },
   {
     id: "hs2",
-    x: 686,
-    y: 398,
+    x: 704,
+    y: 486,
+    label: "24v Morph",
     text: `Polygon Morph · 恒定 ${MORPH_VERTEX_COUNT} 顶点周向重采样插值（Triangle→Square→Hex→Oct→Star）`,
   },
 ] as const;
 
 export const ShowcaseGrid: React.FC = () => {
+  const initialReduced =
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false;
   const [mode, setMode] = useState<LoaderMode>("showcase-grid");
   const [seed, setSeed] = useState<number>(203445);
   const [t, setT] = useState<number>(2.0);
-  const [playing, setPlaying] = useState<boolean>(false);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(initialReduced);
+  const [playing, setPlaying] = useState<boolean>(!initialReduced);
   const [speed, setSpeed] = useState<1 | 2>(1);
-  const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
-    typeof window !== "undefined" && typeof window.matchMedia === "function"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      : false,
-  );
   const [layers, setLayers] = useState<Record<LayerKey, boolean>>({
     "drafting-grid": true,
     "loader-geometry": true,
@@ -79,14 +81,21 @@ export const ShowcaseGrid: React.FC = () => {
 
   useEffect(() => {
     if (!playing || reducedMotion) return;
-    const id = window.setInterval(() => {
-      const dt = 0.05 * speed;
-      setT((prev) => {
-        const next = prev + dt;
-        return Number((next > DURATION_SEC ? next - DURATION_SEC : next).toFixed(4));
-      });
-    }, 50);
-    return () => window.clearInterval(id);
+    let rafId = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)) * speed;
+      last = now;
+      if (dt > 0) {
+        setT((prev) => {
+          const next = prev + dt;
+          return Number((next > DURATION_SEC ? next - DURATION_SEC : next).toFixed(4));
+        });
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
   }, [playing, speed, reducedMotion]);
 
   useEffect(() => {
@@ -95,12 +104,35 @@ export const ShowcaseGrid: React.FC = () => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle Swiss architectural paper grain & millimeter sub-grid
+    ctx.strokeStyle = "rgba(15, 118, 110, 0.05)";
+    ctx.lineWidth = 0.5;
+    for (let x = 20; x < canvas.width; x += 20) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvas.height);
+      ctx.stroke();
+    }
+    for (let y = 20; y < canvas.height; y += 20) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y);
+      ctx.stroke();
+    }
+
     const effectiveT = reducedMotion ? 0 : t;
-    ctx.strokeStyle = "rgba(15, 118, 110, 0.14)";
+    const pulseR = 118 + 20 * Math.sin(effectiveT * 1.6);
+    const radial = ctx.createRadialGradient(420, 260, 20, 420, 260, 390);
+    radial.addColorStop(0, "rgba(15, 118, 110, 0.06)");
+    radial.addColorStop(1, "rgba(244, 241, 234, 0)");
+    ctx.fillStyle = radial;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "rgba(194, 65, 12, 0.14)";
     ctx.lineWidth = 1;
-    const pulseR = 110 + 18 * Math.sin(effectiveT * 1.6);
     ctx.beginPath();
-    ctx.arc(420, 260, pulseR, 0, Math.PI * 2);
+    ctx.arc(420, 254, pulseR, 0, Math.PI * 2);
     ctx.stroke();
   }, [t, reducedMotion]);
 
@@ -159,7 +191,10 @@ export const ShowcaseGrid: React.FC = () => {
       <header className="hdr" data-testid="hdr">
         <div className="hdr-title">
           <span className="badge">#11645 · #02634</span>
-          <h1>GeometricFold Loaders</h1>
+          <div className="title-stack">
+            <h1>GeometricFold Loaders</h1>
+            <span className="subtitle">{modeObj.subtitle}</span>
+          </div>
         </div>
         <div className="hdr-hud">
           <span data-testid="hud-time">{`t=${t.toFixed(1)}s / ${DURATION_SEC.toFixed(1)}s`}</span>
@@ -185,6 +220,29 @@ export const ShowcaseGrid: React.FC = () => {
               role="img"
               aria-label="GeometricFold Non-Blocking SVG Loaders"
             >
+              <defs>
+                <linearGradient id="cube-teal" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#14B8A6" />
+                  <stop offset="100%" stopColor="#0F766E" />
+                </linearGradient>
+                <linearGradient id="cube-terra" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#EA580C" />
+                  <stop offset="100%" stopColor="#9A3412" />
+                </linearGradient>
+                <linearGradient id="cube-pine" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#2D6A4F" />
+                  <stop offset="100%" stopColor="#132A23" />
+                </linearGradient>
+                <linearGradient id="cube-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#F59E0B" />
+                  <stop offset="100%" stopColor="#B45309" />
+                </linearGradient>
+                <linearGradient id="poly-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#0F766E" stopOpacity={0.28} />
+                  <stop offset="100%" stopColor="#F59E0B" stopOpacity={0.14} />
+                </linearGradient>
+              </defs>
+
               <g data-layer="drafting-grid" visibility={layers["drafting-grid"] ? "visible" : "hidden"}>
                 {Array.from({ length: 20 }, (_, i) => (i + 1) * 40).map((gx) => (
                   <line
@@ -194,7 +252,8 @@ export const ShowcaseGrid: React.FC = () => {
                     x2={gx}
                     y2={540}
                     stroke="#CBD5E1"
-                    strokeWidth={0.7}
+                    strokeOpacity={0.65}
+                    strokeWidth={0.65}
                   />
                 ))}
                 {Array.from({ length: 13 }, (_, i) => (i + 1) * 40).map((gy) => (
@@ -205,7 +264,8 @@ export const ShowcaseGrid: React.FC = () => {
                     x2={840}
                     y2={gy}
                     stroke="#CBD5E1"
-                    strokeWidth={0.7}
+                    strokeOpacity={0.65}
+                    strokeWidth={0.65}
                   />
                 ))}
                 {mode === "showcase-grid" &&
@@ -216,12 +276,12 @@ export const ShowcaseGrid: React.FC = () => {
                         y={b.y}
                         width={b.w}
                         height={b.h}
-                        rx={12}
+                        rx={14}
                         fill="#FFFFFF"
-                        fillOpacity={0.75}
+                        fillOpacity={0.78}
                         stroke="#0F766E"
-                        strokeOpacity={0.45}
-                        strokeWidth={1.5}
+                        strokeOpacity={0.28}
+                        strokeWidth={1.2}
                       />
                       <text
                         x={b.cx}
@@ -229,31 +289,63 @@ export const ShowcaseGrid: React.FC = () => {
                         textAnchor="middle"
                         fill="#132A23"
                         fontFamily="monospace"
-                        fontSize="13"
+                        fontSize="12.5"
                         fontWeight="700"
+                        letterSpacing="0.8"
                       >
                         {b.title}
+                      </text>
+                      <text
+                        x={b.cx}
+                        y={b.y + 46}
+                        textAnchor="middle"
+                        fill="#475569"
+                        fontFamily="sans-serif"
+                        fontSize="10.5"
+                      >
+                        {b.subtitle}
                       </text>
                     </g>
                   ))}
               </g>
 
               <g data-layer="loader-geometry" visibility={layers["loader-geometry"] ? "visible" : "hidden"}>
-                {showCube &&
-                  snap.origamiFacets.map((f) => (
-                    <polygon
-                      key={f.id}
-                      data-facet-id={f.id}
-                      points={f.points}
-                      fill={f.fill}
-                      fillOpacity={f.opacity}
-                      stroke="#132A23"
-                      strokeWidth={1.5}
+                {showCube && (
+                  <g data-testid="origami-group">
+                    <ellipse
+                      cx={snap.origamiCenter.cx}
+                      cy={snap.origamiCenter.cy}
+                      rx={snap.origamiCenter.shadowRx}
+                      ry={14}
+                      fill="#132A23"
+                      fillOpacity={0.1}
                     />
-                  ))}
+                    {snap.origamiFacets.map((f) => (
+                      <polygon
+                        key={f.id}
+                        data-facet-id={f.id}
+                        points={f.points}
+                        fill={f.fill}
+                        fillOpacity={f.opacity}
+                        stroke={f.stroke}
+                        strokeWidth={1.4}
+                        strokeLinejoin="round"
+                      />
+                    ))}
+                  </g>
+                )}
 
                 {showWave && (
                   <g data-testid="wave-group">
+                    <polygon
+                      points={snap.waveEnvelopePoints}
+                      fill="#0F766E"
+                      fillOpacity={0.1}
+                      stroke="#0F766E"
+                      strokeOpacity={0.45}
+                      strokeWidth={1.4}
+                      strokeLinejoin="round"
+                    />
                     {snap.waveRings.map((r, idx) => (
                       <circle
                         key={`wr-${idx}`}
@@ -263,7 +355,7 @@ export const ShowcaseGrid: React.FC = () => {
                         fill="none"
                         stroke="#0F766E"
                         strokeOpacity={r.opacity}
-                        strokeWidth={2}
+                        strokeWidth={1.6}
                         strokeDasharray={r.dashArray}
                         strokeDashoffset={r.dashOffset}
                       />
@@ -276,25 +368,57 @@ export const ShowcaseGrid: React.FC = () => {
                         y1={b.y1}
                         x2={b.x2}
                         y2={b.y2}
-                        stroke="#C2410C"
-                        strokeWidth={3.5}
+                        stroke={b.color}
+                        strokeWidth={2.4}
                         strokeLinecap="round"
                         opacity={b.opacity}
                       />
                     ))}
+                    <circle
+                      cx={snap.waveCenter.cx}
+                      cy={snap.waveCenter.cy}
+                      r={14}
+                      fill="#FBF9F4"
+                      stroke="#C2410C"
+                      strokeWidth={2.2}
+                    />
                   </g>
                 )}
 
                 {showPoly && (
                   <g data-testid="polymorph-group">
+                    <circle
+                      cx={snap.polyCenter.cx}
+                      cy={snap.polyCenter.cy}
+                      r={snap.polyCenter.r * 1.16}
+                      fill="none"
+                      stroke="#94A3B8"
+                      strokeDasharray="3 5"
+                      strokeWidth={1}
+                    />
+                    <polygon
+                      points={snap.polyOuterAttr}
+                      fill="none"
+                      stroke="#0F766E"
+                      strokeOpacity={0.34}
+                      strokeDasharray="4 4"
+                      strokeWidth={1.2}
+                    />
                     <polygon
                       data-testid="morph-poly"
                       data-morph-poly="true"
                       points={snap.polyPointsAttr}
-                      fill="#0F766E"
+                      fill="url(#poly-fill)"
+                      stroke="#0F766E"
+                      strokeWidth={2.4}
+                      strokeLinejoin="round"
+                    />
+                    <polygon
+                      points={snap.polyInnerAttr}
+                      fill="#C2410C"
                       fillOpacity={0.18}
                       stroke="#C2410C"
-                      strokeWidth={3}
+                      strokeWidth={1.8}
                       strokeLinejoin="round"
                     />
                     {snap.polyPoints.map((p, idx) => (
@@ -303,8 +427,10 @@ export const ShowcaseGrid: React.FC = () => {
                         data-vertex-id={`V${idx + 1}`}
                         cx={p.x}
                         cy={p.y}
-                        r={3.2}
-                        fill="#132A23"
+                        r={2.1}
+                        fill="#FBF9F4"
+                        stroke="#C2410C"
+                        strokeWidth={1.4}
                       />
                     ))}
                   </g>
@@ -315,18 +441,19 @@ export const ShowcaseGrid: React.FC = () => {
                 <text
                   data-testid="stage-telemetry"
                   x={420}
-                  y={492}
+                  y={490}
                   textAnchor="middle"
                   fill="#132A23"
                   fontFamily="monospace"
-                  fontSize="14"
+                  fontSize="12.5"
                   fontWeight="600"
+                  letterSpacing="0.8"
                 >
-                  {`GeometricFold #11645 | mode=${mode} | vertices=${snap.polyPoints.length} | t=${t.toFixed(1)}s`}
+                  {`GEOMETRICFOLD · ${mode.toUpperCase()} · VERTICES ${snap.polyPoints.length} · SEED ${seed}`}
                 </text>
               </g>
 
-              {HOTSPOTS.map((hs, idx) => (
+              {HOTSPOTS.map((hs) => (
                 <g
                   key={hs.id}
                   data-testid={hs.id}
@@ -334,23 +461,26 @@ export const ShowcaseGrid: React.FC = () => {
                   style={{ cursor: "pointer" }}
                   onClick={() => setActiveHotspot(hs.id)}
                 >
-                  <circle
-                    cx={hs.x}
-                    cy={hs.y}
-                    r={12}
+                  <rect
+                    x={hs.x}
+                    y={hs.y - 12}
+                    width={92}
+                    height={24}
+                    rx={12}
                     fill={activeHotspot === hs.id ? "#C2410C" : "#132A23"}
                     stroke="#FFFFFF"
-                    strokeWidth={2}
+                    strokeWidth={1.2}
                   />
                   <text
-                    x={hs.x}
+                    x={hs.x + 46}
                     y={hs.y + 4}
                     textAnchor="middle"
                     fill="#FFFFFF"
-                    fontSize="11"
-                    fontWeight="700"
+                    fontFamily="monospace"
+                    fontSize="10.5"
+                    fontWeight="600"
                   >
-                    {idx + 1}
+                    {hs.label}
                   </text>
                 </g>
               ))}
