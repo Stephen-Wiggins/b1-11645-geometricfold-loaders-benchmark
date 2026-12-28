@@ -73,7 +73,7 @@
     {
       "id": "Q-05",
       "status": "PASS",
-      "detail": "reflowDelta=0.00, clickMs=31"
+      "detail": "reflowDelta=0.00, clickMs=30"
     },
     {
       "id": "F-13",
@@ -118,12 +118,12 @@
     {
       "id": "F-06",
       "status": "PASS",
-      "detail": "hs1=Origami Cube + Acoustic Corona · 3 层 Kresling 螺旋折纸塔与 16 阶丝绸莫尔干涉环（零回流）"
+      "detail": "hs1=Origami Cube + Acoustic Corona · 24 折叶镂空光圈与 18 阶丝绸莫尔干涉（零回流）"
     },
     {
       "id": "F-07",
       "status": "PASS",
-      "detail": "hs2=Polygon Morph · 恒定 24 顶点双曲弦网包络形变（Triangle -> Square -> Hex -> Octa -> Star）"
+      "detail": "hs2=Polygon Morph · 恒定 24 顶点五层渐缩曲线弦带形变（Triangle -> Square -> Hex -> Octa -> Star）"
     },
     {
       "id": "F-08",
@@ -158,7 +158,7 @@
     {
       "id": "Q-07",
       "status": "PASS",
-      "detail": "bytes=40618, exact=true"
+      "detail": "bytes=44539, exact=true"
     },
     {
       "id": "V-06",

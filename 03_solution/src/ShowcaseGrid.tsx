@@ -45,17 +45,17 @@ const LAYER_META: Array<{ id: LayerKey; label: string }> = [
 const HOTSPOTS = [
   {
     id: "hs1",
-    x: 44,
-    y: 656,
-    label: "A · KRESLING + MOIRÉ",
-    text: "Origami Cube + Acoustic Corona · 3 层 Kresling 螺旋折纸塔与 16 阶丝绸莫尔干涉环（零回流）",
+    x: 32,
+    y: 528,
+    label: "A · PLEATED + MOIRÉ",
+    text: "Origami Cube + Acoustic Corona · 24 折叶镂空光圈与 18 阶丝绸莫尔干涉（零回流）",
   },
   {
     id: "hs2",
-    x: 912,
-    y: 656,
+    x: 688,
+    y: 528,
     label: "B · 24V POLYMORPH",
-    text: `Polygon Morph · 恒定 ${MORPH_VERTEX_COUNT} 顶点双曲弦网包络形变（Triangle -> Square -> Hex -> Octa -> Star）`,
+    text: `Polygon Morph · 恒定 ${MORPH_VERTEX_COUNT} 顶点五层渐缩曲线弦带形变（Triangle -> Square -> Hex -> Octa -> Star）`,
   },
 ] as const;
 
@@ -121,7 +121,7 @@ export const ShowcaseGrid: React.FC = () => {
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const sheet = ctx.createRadialGradient(STAGE_WIDTH * 0.5, STAGE_HEIGHT * 0.45, 70, STAGE_WIDTH * 0.5, STAGE_HEIGHT * 0.48, 740);
+    const sheet = ctx.createRadialGradient(STAGE_WIDTH * 0.5, STAGE_HEIGHT * 0.45, 50, STAGE_WIDTH * 0.5, STAGE_HEIGHT * 0.48, 560);
     sheet.addColorStop(0, pal.paper);
     sheet.addColorStop(0.68, pal.bgTop);
     sheet.addColorStop(1, pal.bgBottom);
@@ -253,13 +253,13 @@ export const ShowcaseGrid: React.FC = () => {
             >
               <defs>
                 <linearGradient id="poly-fill" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={pal.primary} stopOpacity={0.11} />
-                  <stop offset="100%" stopColor={pal.secondary} stopOpacity={0.04} />
+                  <stop offset="0%" stopColor={pal.primary} stopOpacity={0.14} />
+                  <stop offset="100%" stopColor={pal.secondary} stopOpacity={0.05} />
                 </linearGradient>
               </defs>
 
               <g data-layer="drafting-grid" visibility={layers["drafting-grid"] ? "visible" : "hidden"}>
-                {Array.from({ length: 26 }, (_, i) => (i + 1) * 40).map((gx) => {
+                {Array.from({ length: 20 }, (_, i) => (i + 1) * 40).map((gx) => {
                   const major = gx % 160 === 0;
                   return (
                     <line
@@ -269,12 +269,12 @@ export const ShowcaseGrid: React.FC = () => {
                       x2={gx}
                       y2={STAGE_HEIGHT}
                       stroke={pal.primary}
-                      strokeOpacity={major ? 0.065 : 0.025}
+                      strokeOpacity={major ? 0.08 : 0.03}
                       strokeWidth={major ? 0.65 : 0.45}
                     />
                   );
                 })}
-                {Array.from({ length: 18 }, (_, i) => (i + 1) * 40).map((gy) => {
+                {Array.from({ length: 14 }, (_, i) => (i + 1) * 40).map((gy) => {
                   const major = gy % 160 === 0;
                   return (
                     <line
@@ -284,16 +284,16 @@ export const ShowcaseGrid: React.FC = () => {
                       x2={STAGE_WIDTH}
                       y2={gy}
                       stroke={pal.primary}
-                      strokeOpacity={major ? 0.065 : 0.025}
+                      strokeOpacity={major ? 0.08 : 0.03}
                       strokeWidth={major ? 0.65 : 0.45}
                     />
                   );
                 })}
 
-                {mode === "showcase-grid" && (
+                {mode === "showcase-grid" ? (
                   <>
-                    <line x1={368} y1={164} x2={368} y2={556} stroke={pal.ink} strokeOpacity={0.08} strokeWidth={0.7} strokeDasharray="3 6" />
-                    <line x1={712} y1={164} x2={712} y2={556} stroke={pal.ink} strokeOpacity={0.08} strokeWidth={0.7} strokeDasharray="3 6" />
+                    <line x1={286} y1={116} x2={286} y2={466} stroke={pal.ink} strokeOpacity={0.09} strokeWidth={0.7} strokeDasharray="3 6" />
+                    <line x1={554} y1={116} x2={554} y2={466} stroke={pal.ink} strokeOpacity={0.09} strokeWidth={0.7} strokeDasharray="3 6" />
                     {snap.bays.map((b, idx) => (
                       <g key={b.title} data-testid={`bay-0${idx + 1}`}>
                         <circle
@@ -302,7 +302,7 @@ export const ShowcaseGrid: React.FC = () => {
                           r={b.r}
                           fill="none"
                           stroke={pal.primary}
-                          strokeOpacity={0.1}
+                          strokeOpacity={0.11}
                           strokeWidth={0.7}
                           strokeDasharray="2 7"
                         />
@@ -313,26 +313,49 @@ export const ShowcaseGrid: React.FC = () => {
                           fill={pal.ink}
                           fillOpacity={0.86}
                           fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
-                          fontSize="10"
+                          fontSize="9.5"
                           fontWeight="600"
-                          letterSpacing="2"
+                          letterSpacing="1.8"
                         >
                           {b.title}
                         </text>
                         <text
                           x={b.x}
-                          y={b.y + 19}
+                          y={b.y + 17}
                           textAnchor="middle"
                           fill={pal.muted}
                           fontFamily="Georgia, serif"
                           fontStyle="italic"
-                          fontSize="11"
+                          fontSize="10.5"
                         >
                           {b.subtitle}
                         </text>
                       </g>
                     ))}
                   </>
+                ) : (
+                  /* Solo Mode Technical Plate Framing (eliminates empty look) */
+                  <g>
+                    <line x1={64} y1={284} x2={776} y2={284} stroke={pal.primary} strokeOpacity={0.12} strokeWidth={0.7} strokeDasharray="4 6" />
+                    <line x1={420} y1={84} x2={420} y2={492} stroke={pal.primary} strokeOpacity={0.12} strokeWidth={0.7} strokeDasharray="4 6" />
+                    <circle cx={420} cy={284} r={196} fill="none" stroke={pal.primary} strokeOpacity={0.14} strokeWidth={0.8} strokeDasharray="2 8" />
+                    <circle cx={420} cy={284} r={224} fill="none" stroke={pal.secondary} strokeOpacity={0.14} strokeWidth={0.7} />
+                    {Array.from({ length: 24 }, (_, k) => {
+                      const a = (k / 24) * Math.PI * 2;
+                      return (
+                        <line
+                          key={`solo-tick-${k}`}
+                          x1={420 + Math.cos(a) * 218}
+                          y1={284 + Math.sin(a) * 218}
+                          x2={420 + Math.cos(a) * 224}
+                          y2={284 + Math.sin(a) * 224}
+                          stroke={pal.ink}
+                          strokeOpacity={k % 6 === 0 ? 0.35 : 0.14}
+                          strokeWidth={k % 6 === 0 ? 1.1 : 0.7}
+                        />
+                      );
+                    })}
+                  </g>
                 )}
               </g>
 
@@ -345,7 +368,7 @@ export const ShowcaseGrid: React.FC = () => {
                       r={snap.origamiCenter.outerR}
                       fill="none"
                       stroke={pal.ink}
-                      strokeOpacity={0.07}
+                      strokeOpacity={0.08}
                       strokeDasharray="2 6"
                       strokeWidth={0.65}
                     />
@@ -353,9 +376,9 @@ export const ShowcaseGrid: React.FC = () => {
                       cx={snap.origamiCenter.cx}
                       cy={snap.origamiCenter.baseCy}
                       rx={snap.origamiCenter.shadowRx}
-                      ry={9}
+                      ry={8.5}
                       fill={pal.ink}
-                      fillOpacity={0.065}
+                      fillOpacity={0.075}
                     />
                     {snap.origamiFacets.map((f) => (
                       <polygon
@@ -365,7 +388,7 @@ export const ShowcaseGrid: React.FC = () => {
                         fill={f.fill}
                         fillOpacity={f.opacity}
                         stroke={f.stroke}
-                        strokeOpacity={0.35}
+                        strokeOpacity={0.4}
                         strokeWidth={0.45}
                         strokeLinejoin="round"
                       />
@@ -407,27 +430,26 @@ export const ShowcaseGrid: React.FC = () => {
 
                 {showPoly && (
                   <g data-testid="polymorph-group">
-                    {snap.polyEchoAttrs.map((pts, idx) => (
-                      <polygon
-                        key={`echo-${idx}`}
-                        points={pts}
+                    {snap.polyRibbons.map((rb, idx) => (
+                      <path
+                        key={`rb-${idx}`}
+                        d={rb.d}
                         fill="none"
-                        stroke={pal.primary}
-                        strokeOpacity={0.2 - idx * 0.07}
-                        strokeWidth={0.75}
-                        strokeLinejoin="round"
+                        stroke={rb.color}
+                        strokeOpacity={rb.opacity}
+                        strokeWidth={rb.width}
                       />
                     ))}
-                    {snap.polyStringChords.map((ch, idx) => (
-                      <line
-                        key={`ch-${idx}`}
-                        x1={ch.x1}
-                        y1={ch.y1}
-                        x2={ch.x2}
-                        y2={ch.y2}
-                        stroke={ch.heavy ? pal.primary : pal.secondary}
-                        strokeOpacity={ch.heavy ? 0.16 : 0.09}
-                        strokeWidth={0.55}
+                    {snap.polyShells.map((sh, idx) => (
+                      <polygon
+                        key={`sh-${idx}`}
+                        points={sh.points}
+                        fill={sh.color}
+                        fillOpacity={sh.fillOpacity}
+                        stroke={sh.color}
+                        strokeOpacity={sh.opacity}
+                        strokeWidth={sh.width}
+                        strokeLinejoin="round"
                       />
                     ))}
                     <polygon
@@ -436,16 +458,7 @@ export const ShowcaseGrid: React.FC = () => {
                       points={snap.polyPointsAttr}
                       fill="url(#poly-fill)"
                       stroke={pal.primary}
-                      strokeWidth={1.65}
-                      strokeLinejoin="round"
-                    />
-                    <polygon
-                      points={snap.polyInnerAttr}
-                      fill={pal.secondary}
-                      fillOpacity={0.06}
-                      stroke={pal.secondary}
-                      strokeOpacity={0.45}
-                      strokeWidth={0.85}
+                      strokeWidth={1.8}
                       strokeLinejoin="round"
                     />
                     {snap.polyPoints.map((p, idx) => (
@@ -454,9 +467,9 @@ export const ShowcaseGrid: React.FC = () => {
                         data-vertex-id={`V${idx + 1}`}
                         cx={p.x}
                         cy={p.y}
-                        r={idx % 4 === 0 ? 2.4 : 1.35}
+                        r={idx % 4 === 0 ? 2.5 : 1.4}
                         fill={idx % 4 === 0 ? pal.secondary : pal.primary}
-                        fillOpacity={0.85}
+                        fillOpacity={0.88}
                       />
                     ))}
                   </g>
@@ -465,35 +478,35 @@ export const ShowcaseGrid: React.FC = () => {
 
               <g data-layer="phase-telemetry" visibility={layers["phase-telemetry"] ? "visible" : "hidden"}>
                 <text
-                  x={44}
-                  y={58}
+                  x={32}
+                  y={42}
                   fill={pal.ink}
                   fontFamily="Georgia, 'Times New Roman', serif"
                   fontStyle="italic"
-                  fontSize="24"
-                  letterSpacing="0.6"
+                  fontSize="21"
+                  letterSpacing="0.5"
                 >
                   {modeObj.label}
                 </text>
                 <text
-                  x={45}
-                  y={78}
+                  x={33}
+                  y={60}
                   fill={pal.muted}
                   fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
-                  fontSize="9.5"
-                  letterSpacing="2"
+                  fontSize="8.5"
+                  letterSpacing="1.8"
                 >
                   {modeObj.subtitle}
                 </text>
-                <g transform="translate(990, 52)">
+                <g transform="translate(766, 36)">
                   {[0, 1, 2, 3].map((dotIdx) => (
                     <circle
                       key={dotIdx}
-                      cx={dotIdx * 14}
+                      cx={dotIdx * 13}
                       cy={0}
-                      r={2.5}
+                      r={2.4}
                       fill={dotIdx <= phaseIndex ? pal.secondary : pal.primary}
-                      fillOpacity={dotIdx <= phaseIndex ? 0.88 : 0.18}
+                      fillOpacity={dotIdx <= phaseIndex ? 0.9 : 0.2}
                     />
                   ))}
                 </g>
@@ -509,18 +522,18 @@ export const ShowcaseGrid: React.FC = () => {
                     style={{ cursor: "pointer" }}
                     onClick={() => setActiveHotspot(hs.id)}
                   >
-                    <rect x={hs.x - 10} y={hs.y - 12} width={144} height={24} fill="transparent" />
+                    <rect x={hs.x - 8} y={hs.y - 11} width={118} height={22} fill="transparent" />
                     <line x1={hs.x - 4} y1={hs.y} x2={hs.x + 4} y2={hs.y} stroke={isActive ? pal.secondary : pal.ink} strokeOpacity={isActive ? 0.9 : 0.35} strokeWidth={1} />
                     <line x1={hs.x} y1={hs.y - 4} x2={hs.x} y2={hs.y + 4} stroke={isActive ? pal.secondary : pal.ink} strokeOpacity={isActive ? 0.9 : 0.35} strokeWidth={1} />
                     <text
                       x={hs.x + 10}
-                      y={hs.y + 3.5}
+                      y={hs.y + 3}
                       fill={pal.ink}
-                      fillOpacity={isActive ? 0.9 : 0.45}
+                      fillOpacity={isActive ? 0.92 : 0.45}
                       fontFamily="-apple-system, BlinkMacSystemFont, sans-serif"
-                      fontSize="9"
+                      fontSize="8.5"
                       fontWeight={isActive ? "600" : "400"}
-                      letterSpacing="1.5"
+                      letterSpacing="1.4"
                     >
                       {hs.label}
                     </text>

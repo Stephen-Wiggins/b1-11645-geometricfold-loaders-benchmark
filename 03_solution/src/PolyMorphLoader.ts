@@ -16,6 +16,7 @@ export interface AtelierPalette {
   secondaryLight: string;
   tertiary: string;
   paper: string;
+  stoneHighlight: string;
   waveStroke: string;
 }
 
@@ -28,60 +29,63 @@ export interface ModeConfig {
 }
 
 export const DURATION_SEC = 8.0;
-export const STAGE_WIDTH = 1080;
-export const STAGE_HEIGHT = 760;
+export const STAGE_WIDTH = 840;
+export const STAGE_HEIGHT = 580;
 export const MORPH_VERTEX_COUNT = 24;
 
 export const ATELIER_PALETTES: AtelierPalette[] = [
   {
     id: "tideline",
-    label: "Celadon Travertine",
+    label: "Travertine & Verdigris",
     swatch: "#0F766E",
-    bgTop: "#F3F1EA",
-    bgBottom: "#E8E4DA",
+    bgTop: "#F1EEE6",
+    bgBottom: "#E4DFD3",
     ink: "#132A23",
     muted: "#475569",
-    primary: "#1A5F57",
-    primaryLight: "#89B7B0",
-    primaryDark: "#103934",
+    primary: "#185A52",
+    primaryLight: "#6FA19A",
+    primaryDark: "#0F3833",
     secondary: "#9D5538",
-    secondaryLight: "#D7A58F",
-    tertiary: "#7D6E59",
-    paper: "#FBF9F4",
-    waveStroke: "#1A5F57",
+    secondaryLight: "#D1957C",
+    tertiary: "#7A6A55",
+    paper: "#F7F4EC",
+    stoneHighlight: "#DDD8CC",
+    waveStroke: "#185A52",
   },
   {
     id: "blueprint",
     label: "Prussian Slate",
     swatch: "#1D4ED8",
-    bgTop: "#EFF2F8",
-    bgBottom: "#E0E6F2",
+    bgTop: "#ECEFF7",
+    bgBottom: "#DCE3F1",
     ink: "#172554",
     muted: "#475569",
     primary: "#1E40AF",
-    primaryLight: "#93C5FD",
+    primaryLight: "#7AA4EC",
     primaryDark: "#172554",
     secondary: "#B4532A",
-    secondaryLight: "#FDBA74",
+    secondaryLight: "#E29B7B",
     tertiary: "#0369A1",
-    paper: "#FAFBFD",
+    paper: "#F6F8FC",
+    stoneHighlight: "#D6DEEE",
     waveStroke: "#1E40AF",
   },
   {
     id: "vellum",
     label: "Ochre Limestone",
     swatch: "#C2410C",
-    bgTop: "#F7F2E8",
-    bgBottom: "#EBE1D0",
+    bgTop: "#F4EFE5",
+    bgBottom: "#E6DBC9",
     ink: "#3F1D11",
     muted: "#57534E",
     primary: "#9D4B2B",
-    primaryLight: "#DFA48C",
+    primaryLight: "#D5957D",
     primaryDark: "#5A2411",
     secondary: "#0F766E",
-    secondaryLight: "#89B7B0",
+    secondaryLight: "#72A8A1",
     tertiary: "#926227",
-    paper: "#FFFDF9",
+    paper: "#FAF6EE",
+    stoneHighlight: "#E4D7C5",
     waveStroke: "#9D4B2B",
   },
   {
@@ -93,12 +97,13 @@ export const ATELIER_PALETTES: AtelierPalette[] = [
     ink: "#E2E8F0",
     muted: "#94A3B8",
     primary: "#2DD4BF",
-    primaryLight: "#99F6E4",
+    primaryLight: "#8CECE0",
     primaryDark: "#0F766E",
     secondary: "#FB923C",
-    secondaryLight: "#FED7AA",
+    secondaryLight: "#FDBA74",
     tertiary: "#EAB308",
     paper: "#12262D",
+    stoneHighlight: "#1B3B46",
     waveStroke: "#2DD4BF",
   },
 ];
@@ -107,29 +112,29 @@ export const MODES: ModeConfig[] = [
   {
     id: "showcase-grid",
     label: "Showcase",
-    subtitle: "ARCHITECTURAL KINETIC SUITE · KRESLING + MOIRÉ + HYPERBOLIC MESH",
-    bg: "#F3F1EA",
+    subtitle: "ARCHITECTURAL KINETIC SUITE · PLEATED IRIS + MOIRÉ + HYPERBOLIC RIBBONS",
+    bg: "#F1EEE6",
     phaseLabel: (t) => (t < 2.0 ? "Fold Zero" : t < 4.0 ? "Tri-Sync" : t < 6.0 ? "Harmonic" : "Star Lock"),
   },
   {
     id: "origami-cube",
     label: "Origami",
-    subtitle: "KRESLING HELICAL BELLOWS · 36-FACET ARCHITECTURAL FOLD",
-    bg: "#F2F0E9",
-    phaseLabel: (t) => (t < 2.0 ? "Unfold" : t < 4.0 ? "Helix Twist" : t < 6.0 ? "Crease Lock" : "Compressed"),
+    subtitle: "24-PLEAT FOLD · HOLLOW APERTURE",
+    bg: "#F1EEE6",
+    phaseLabel: (t) => (t < 2.0 ? "Unfold" : t < 4.0 ? "Iris Twist" : t < 6.0 ? "Crease Lock" : "Closed Fold"),
   },
   {
     id: "pulse-wave",
     label: "Corona",
-    subtitle: "SILK MOIRÉ INTERFERENCE · PHASED SUPERELLIPSE IRIS",
-    bg: "#EFF4F3",
+    subtitle: "SILK MOIRÉ · PHASED SUPERELLIPSE",
+    bg: "#EDF3F2",
     phaseLabel: (t) => (t < 2.0 ? "Strike" : t < 4.0 ? "Resonance" : t < 6.0 ? "Decay" : "Steady Wave"),
   },
   {
     id: "poly-morph",
     label: "PolyMorph",
-    subtitle: "24-VERTEX HYPERBOLIC STRING ENVELOPE · 3 -> 4 -> 6 -> 8 -> STAR",
-    bg: "#F5F2EB",
+    subtitle: "24V HYPERBOLIC SPIRAL RIBBONS",
+    bg: "#F4F0E8",
     phaseLabel: (t) => (t < 2.0 ? "Triangle->Square" : t < 4.0 ? "Hex Morph" : t < 6.0 ? "Octa Expand" : "Star Lock"),
   },
 ];
@@ -260,12 +265,12 @@ export function computeOrigamiCubeFacets(
   seed: number,
   palette: AtelierPalette = ATELIER_PALETTES[0],
 ): OrigamiFacet[] {
-  // 3-tier twisted Kresling Architectural Origami Bellows (6 sides x 3 tiers = 36 facets + top cap)
-  // Twisting compresses & extends accordion creases seamlessly with Lambertian sculptural lighting.
+  // Architectural 12-Leaf Hollow Folded Origami Aperture (24 alternating mountain/valley pleats
+  // around a recessed luminous center oculus — crisp folded paper craft with balanced midtones).
   const phase = (clampTime(t) / DURATION_SEC) * Math.PI * 2 + seededPhase(seed, 2) * 0.35;
-  const yaw = 0.25 + phase * 0.5;
-  const pitch = 0.44 + 0.08 * Math.sin(phase * 2);
-  const foldFrac = 0.5 - 0.5 * Math.cos(phase * 2);
+  const yaw = phase * 0.5;
+  const pitch = 0.52 + 0.1 * Math.sin(phase * 2);
+  const irisFrac = 0.5 - 0.5 * Math.cos(phase * 2);
 
   const rotView = (v: Vec3): Vec3 => {
     const x1 = v[0] * Math.cos(yaw) + v[2] * Math.sin(yaw);
@@ -284,40 +289,27 @@ export function computeOrigamiCubeFacets(
     };
   };
 
-  const keyLight = norm3([-0.55, 0.72, 0.42]);
+  const keyLight = norm3([-0.48, 0.78, 0.4]);
   const shadeFill = (lightCol: string, darkCol: string, n: Vec3): { fill: string; edge: string } => {
-    const ndl = Math.max(0, Math.min(1, dot3(n, keyLight) * 0.58 + 0.42));
+    const ndl = Math.max(0, Math.min(1, dot3(n, keyLight) * 0.52 + 0.48));
     const fill = mixHex(darkCol, lightCol, ndl);
-    const edge = mixHex(fill, "#FFFFFF", 0.32);
+    const edge = mixHex(fill, palette.stoneHighlight, 0.42);
     return { fill, edge };
   };
 
-  const sides = 6;
-  const tiers = 3;
-  const totalH = 0.76 - foldFrac * 0.24;
-  const twistStep = 0.34 + foldFrac * 0.44;
-  const rings: Vec3[][] = [];
-
-  for (let tier = 0; tier <= tiers; tier += 1) {
-    const y = -totalH / 2 + (tier / tiers) * totalH;
-    const bulge = 1 + 0.08 * Math.sin((tier / tiers) * Math.PI) * (1 - foldFrac * 0.5);
-    const r = 0.38 * bulge;
-    const twist = (tier % 2 === 0 ? 1 : -1) * twistStep * 0.5 + (tier - 1.5) * 0.16;
-    const ring: Vec3[] = [];
-    for (let s = 0; s < sides; s += 1) {
-      const a = (s / sides) * Math.PI * 2 + twist;
-      ring.push([Math.cos(a) * r, y, Math.sin(a) * r]);
-    }
-    rings.push(ring);
-  }
+  const N = 12;
+  const rHole = 0.14 + irisFrac * 0.11;
+  const rCrease = 0.32 + irisFrac * 0.08;
+  const rOuter = 0.52 - irisFrac * 0.04;
+  const zMountain = 0.11 + irisFrac * 0.06;
+  const zValley = -0.07 - irisFrac * 0.05;
 
   const out: OrigamiFacet[] = [];
-  const pushTri = (id: string, a3: Vec3, b3: Vec3, c3: Vec3, lightC: string, darkC: string, bias = 0, alwaysShow = false) => {
+  const pushTri = (id: string, a3: Vec3, b3: Vec3, c3: Vec3, lightC: string, darkC: string, bias = 0) => {
     const vA = rotView(a3);
     const vB = rotView(b3);
     const vC = rotView(c3);
     const nView = norm3(cross3(sub3(vB, vA), sub3(vC, vA)));
-    if (!alwaysShow && nView[2] <= -0.16) return;
     const shadeN: Vec3 = nView[2] >= 0 ? [nView[0], -nView[1], nView[2]] : [-nView[0], nView[1], -nView[2]];
     const { fill, edge } = shadeFill(lightC, darkC, shadeN);
     const pts = [proj(a3), proj(b3), proj(c3)];
@@ -326,43 +318,32 @@ export function computeOrigamiCubeFacets(
       points: pts.map((p) => `${p.x},${p.y}`).join(" "),
       fill,
       stroke: edge,
-      opacity: 0.98,
+      opacity: 0.96,
       depth: (pts[0].z + pts[1].z + pts[2].z) / 3 + bias,
     });
   };
 
-  for (let tier = 0; tier < tiers; tier += 1) {
-    const low = rings[tier];
-    const high = rings[tier + 1];
-    const alt = tier % 2 === 0;
-    for (let s = 0; s < sides; s += 1) {
-      const next = (s + 1) % sides;
-      const p00 = low[s];
-      const p10 = low[next];
-      const p01 = high[s];
-      const p11 = high[next];
-      const warmAccent = tier === 1 && s % 2 === 0;
-      const lightA = warmAccent ? palette.secondaryLight : palette.paper;
-      const darkA = warmAccent ? palette.secondary : palette.primaryLight;
-      const lightB = palette.primaryLight;
-      const darkB = palette.primaryDark;
+  for (let i = 0; i < N; i += 1) {
+    const a0 = (i / N) * Math.PI * 2;
+    const aMid = ((i + 0.5) / N) * Math.PI * 2;
+    const a1 = ((i + 1) / N) * Math.PI * 2;
+    const twistAngle = 0.18 + irisFrac * 0.22;
 
-      if (alt) {
-        pushTri(`kr-t${tier}-a-${s}`, p00, p10, p11, lightA, darkA);
-        pushTri(`kr-t${tier}-b-${s}`, p00, p11, p01, lightB, darkB);
-      } else {
-        pushTri(`kr-t${tier}-a-${s}`, p00, p10, p01, lightA, darkA);
-        pushTri(`kr-t${tier}-b-${s}`, p10, p11, p01, lightB, darkB);
-      }
-    }
-  }
+    const inner0: Vec3 = [Math.cos(a0) * rHole, 0.02, Math.sin(a0) * rHole];
+    const inner1: Vec3 = [Math.cos(a1) * rHole, 0.02, Math.sin(a1) * rHole];
+    const ridge: Vec3 = [Math.cos(a0 + twistAngle) * rCrease, zMountain, Math.sin(a0 + twistAngle) * rCrease];
+    const valley: Vec3 = [Math.cos(aMid + twistAngle) * (rCrease * 0.92), zValley, Math.sin(aMid + twistAngle) * (rCrease * 0.92)];
+    const tipOuter: Vec3 = [Math.cos(aMid + twistAngle * 1.15) * rOuter, 0.0, Math.sin(aMid + twistAngle * 1.15) * rOuter];
 
-  // Closed faceted geodesic origami roof crown (zero cutout gaps or ears)
-  const topRing = rings[tiers];
-  const crownApex: Vec3 = [0, rings[tiers][0][1] + 0.11 + (1 - foldFrac) * 0.06, 0];
-  for (let s = 0; s < sides; s += 1) {
-    const next = (s + 1) % sides;
-    pushTri(`kr-crown-${s}`, topRing[s], topRing[next], crownApex, palette.paper, palette.primary, 0.02, true);
+    const accentBay = i % 3 === 0;
+    const lightM = accentBay ? palette.secondaryLight : palette.stoneHighlight;
+    const darkM = accentBay ? palette.secondary : palette.primaryLight;
+
+    // 4 crisp interlocking paper pleats per leaf around hollow aperture
+    pushTri(`pleat-a-${i}`, inner0, ridge, valley, lightM, darkM, 0.01);
+    pushTri(`pleat-b-${i}`, ridge, tipOuter, valley, palette.stoneHighlight, palette.primary, 0.015);
+    pushTri(`pleat-c-${i}`, inner0, valley, inner1, palette.primaryLight, palette.primaryDark, -0.01);
+    pushTri(`pleat-d-${i}`, inner1, valley, tipOuter, palette.primary, palette.primaryDark, 0.0);
   }
 
   return out.sort((a, b) => a.depth - b.depth);
