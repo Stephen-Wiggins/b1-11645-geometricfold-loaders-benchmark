@@ -58,7 +58,7 @@
     {
       "id": "V-12",
       "status": "PASS",
-      "detail": "hdr=14.51:1, body=13.46:1"
+      "detail": "hdr=14.51:1, body=14:1"
     },
     {
       "id": "V-10",
@@ -73,7 +73,7 @@
     {
       "id": "Q-05",
       "status": "PASS",
-      "detail": "reflowDelta=0.00, clickMs=28"
+      "detail": "reflowDelta=0.00, clickMs=32"
     },
     {
       "id": "F-13",
@@ -118,7 +118,7 @@
     {
       "id": "F-06",
       "status": "PASS",
-      "detail": "hs1=Origami Cube + Acoustic Wave · 固定 viewBox 纯合成属性驱动，零布局回流"
+      "detail": "hs1=Origami Cube + Acoustic Corona · 固定 viewBox 纯合成属性驱动，零布局回流"
     },
     {
       "id": "F-07",
@@ -158,12 +158,12 @@
     {
       "id": "Q-07",
       "status": "PASS",
-      "detail": "bytes=16187, exact=true"
+      "detail": "bytes=60046, exact=true"
     },
     {
       "id": "V-06",
       "status": "PASS",
-      "detail": "reduced=Reduced Motion: ON"
+      "detail": "reduced=Reduced: ON"
     },
     {
       "id": "F-12",

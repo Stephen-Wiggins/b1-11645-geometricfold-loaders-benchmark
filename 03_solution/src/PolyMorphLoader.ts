@@ -1,4 +1,19 @@
 export type LoaderMode = "showcase-grid" | "origami-cube" | "pulse-wave" | "poly-morph";
+export type AtelierPaletteId = "tideline" | "blueprint" | "vellum" | "nocturne";
+
+export interface AtelierPalette {
+  id: AtelierPaletteId;
+  label: string;
+  swatch: string;
+  bgTop: string;
+  bgBottom: string;
+  ink: string;
+  muted: string;
+  primary: string;
+  secondary: string;
+  tertiary: string;
+  waveStroke: string;
+}
 
 export interface ModeConfig {
   id: LoaderMode;
@@ -9,45 +24,102 @@ export interface ModeConfig {
 }
 
 export const DURATION_SEC = 8.0;
+export const STAGE_WIDTH = 1200;
+export const STAGE_HEIGHT = 720;
 export const MORPH_VERTEX_COUNT = 24;
+
+export const ATELIER_PALETTES: AtelierPalette[] = [
+  {
+    id: "tideline",
+    label: "浅湾纸墨",
+    swatch: "#0F766E",
+    bgTop: "#EDF8F6",
+    bgBottom: "#DFEFEA",
+    ink: "#0B3B45",
+    muted: "#475569",
+    primary: "#0F766E",
+    secondary: "#EA580C",
+    tertiary: "#B45309",
+    waveStroke: "#0F766E",
+  },
+  {
+    id: "blueprint",
+    label: "钴蓝海图",
+    swatch: "#1D4ED8",
+    bgTop: "#EEF3FF",
+    bgBottom: "#DCE6FA",
+    ink: "#172554",
+    muted: "#475569",
+    primary: "#2563EB",
+    secondary: "#F97316",
+    tertiary: "#0EA5E9",
+    waveStroke: "#1E40AF",
+  },
+  {
+    id: "vellum",
+    label: "赭石羊皮",
+    swatch: "#C2410C",
+    bgTop: "#FBF6EC",
+    bgBottom: "#F2E6D2",
+    ink: "#431407",
+    muted: "#57534E",
+    primary: "#C2410C",
+    secondary: "#0F766E",
+    tertiary: "#D97706",
+    waveStroke: "#9A3412",
+  },
+  {
+    id: "nocturne",
+    label: "松墨夜汐",
+    swatch: "#132A23",
+    bgTop: "#0B191E",
+    bgBottom: "#060E12",
+    ink: "#E2E8F0",
+    muted: "#94A3B8",
+    primary: "#2DD4BF",
+    secondary: "#FB923C",
+    tertiary: "#FBBF24",
+    waveStroke: "#2DD4BF",
+  },
+];
 
 export const MODES: ModeConfig[] = [
   {
     id: "showcase-grid",
-    label: "Showcase Grid (3-in-1)",
-    subtitle: "Swiss architectural non-blocking kinetic geometry triad",
-    bg: "#FBF9F4",
+    label: "Triptych",
+    subtitle: "包豪斯三联动力工坊 · TRIPTYCH ATELIER",
+    bg: "#EDF8F6",
     phaseLabel: (t) => (t < 2.0 ? "Fold Zero" : t < 4.0 ? "Tri-Sync" : t < 6.0 ? "Harmonic" : "Star Lock"),
   },
   {
     id: "origami-cube",
-    label: "Origami Cube Fold",
-    subtitle: "Depth-sorted isometric polyhedron with hinged crease wings",
-    bg: "#F5F7F4",
+    label: "Origami",
+    subtitle: "等轴测立体折纸翼 · ISOMETRIC ORIGAMI",
+    bg: "#EEF5F2",
     phaseLabel: (t) => (t < 2.0 ? "Unfold" : t < 4.0 ? "Iso Twist" : t < 6.0 ? "Crease Lock" : "Closed Cube"),
   },
   {
     id: "pulse-wave",
-    label: "Acoustic Pulse Wave",
-    subtitle: "Dual-harmonic radial petals & continuous phase envelope",
-    bg: "#F2F8F7",
+    label: "Corona",
+    subtitle: "谐波日冕干涉场 · HARMONIC CORONA",
+    bg: "#EAF6F5",
     phaseLabel: (t) => (t < 2.0 ? "Strike" : t < 4.0 ? "Resonance" : t < 6.0 ? "Decay" : "Steady Wave"),
   },
   {
     id: "poly-morph",
-    label: "Polygon Morph Beacon",
-    subtitle: "Triple-nested 24-vertex uniform topological morphing",
-    bg: "#FBF6F1",
-    phaseLabel: (t) => (t < 2.0 ? "Triangle->Square" : t < 4.0 ? "Hex Morph" : t < 6.0 ? "Octa Expand" : "5-Point Star"),
+    label: "PolyMorph",
+    subtitle: "二十四顶点弦网拓扑 · 24V STRING MORPH",
+    bg: "#F8F3EB",
+    phaseLabel: (t) => (t < 2.0 ? "Triangle->Square" : t < 4.0 ? "Hex Morph" : t < 6.0 ? "Octa Expand" : "Star Lock"),
   },
 ];
 
 export const BOOKMARKS = [
-  { id: "bm-0", label: "Fold Zero", t: 0.0 },
-  { id: "bm-1", label: "Triangle/Cube", t: 2.0 },
-  { id: "bm-2", label: "Hex Harmonic", t: 4.0 },
-  { id: "bm-3", label: "Octa Surge", t: 6.0 },
-  { id: "bm-4", label: "Star Finale", t: 8.0 },
+  { id: "bm-0", label: "Zero", t: 0.0 },
+  { id: "bm-1", label: "Cube", t: 2.0 },
+  { id: "bm-2", label: "Hex", t: 4.0 },
+  { id: "bm-3", label: "Octa", t: 6.0 },
+  { id: "bm-4", label: "Star", t: 8.0 },
 ] as const;
 
 export function clampTime(t: number): number {
@@ -127,18 +199,17 @@ export function computeOrigamiCubeFacets(
   size: number,
   t: number,
   seed: number,
+  palette: AtelierPalette = ATELIER_PALETTES[0],
 ): OrigamiFacet[] {
   const phase = (clampTime(t) / DURATION_SEC) * Math.PI * 2 + seededPhase(seed, 2) * 0.35;
   const yaw = 0.65 + phase;
-  const pitch = 0.56 + 0.12 * Math.sin(phase * 2); // looking down onto top face
-  const floatY = Math.sin(phase * 2) * 5;
-  const wingOpen = 0.5 - 0.5 * Math.cos(phase * 2); // 0..1 smooth fold/unfold
+  const pitch = 0.56 + 0.12 * Math.sin(phase * 2);
+  const floatY = Math.sin(phase * 2) * 6;
+  const wingOpen = 0.5 - 0.5 * Math.cos(phase * 2);
 
   const rot = (vx: number, vy: number, vz: number): { x: number; y: number; z: number } => {
-    // Rotate around Y (yaw)
     const x1 = vx * Math.cos(yaw) + vz * Math.sin(yaw);
     const z1 = -vx * Math.sin(yaw) + vz * Math.cos(yaw);
-    // Rotate around X (pitch, positive tilts top toward camera +z)
     const y2 = vy * Math.cos(pitch) - z1 * Math.sin(pitch);
     const z2 = vy * Math.sin(pitch) + z1 * Math.cos(pitch);
     return { x: x1, y: -y2, z: z2 };
@@ -162,18 +233,18 @@ export function computeOrigamiCubeFacets(
     stroke: string;
     opacity: number;
   }> = [
-    { id: "origami-top", normal: [0, 1, 0], verts: [[-h, h, -h], [h, h, -h], [h, h, h], [-h, h, h]], fill: "url(#cube-pine)", stroke: "#132A23", opacity: 0.96 },
-    { id: "origami-bottom", normal: [0, -1, 0], verts: [[-h, -h, h], [h, -h, h], [h, -h, -h], [-h, -h, -h]], fill: "#CBD5E1", stroke: "#475569", opacity: 0.9 },
-    { id: "origami-front", normal: [0, 0, 1], verts: [[-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h]], fill: "url(#cube-teal)", stroke: "#132A23", opacity: 0.95 },
-    { id: "origami-back", normal: [0, 0, -1], verts: [[h, -h, -h], [-h, -h, -h], [-h, h, -h], [h, h, -h]], fill: "url(#cube-teal)", stroke: "#132A23", opacity: 0.95 },
-    { id: "origami-right", normal: [1, 0, 0], verts: [[h, -h, h], [h, -h, -h], [h, h, -h], [h, h, h]], fill: "url(#cube-terra)", stroke: "#132A23", opacity: 0.94 },
-    { id: "origami-left", normal: [-1, 0, 0], verts: [[-h, -h, -h], [-h, -h, h], [-h, h, h], [-h, h, -h]], fill: "url(#cube-terra)", stroke: "#132A23", opacity: 0.94 },
+    { id: "origami-top", normal: [0, 1, 0], verts: [[-h, h, -h], [h, h, -h], [h, h, h], [-h, h, h]], fill: "url(#cube-pine)", stroke: palette.ink, opacity: 0.94 },
+    { id: "origami-bottom", normal: [0, -1, 0], verts: [[-h, -h, h], [h, -h, h], [h, -h, -h], [-h, -h, -h]], fill: palette.bgBottom, stroke: palette.muted, opacity: 0.88 },
+    { id: "origami-front", normal: [0, 0, 1], verts: [[-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h]], fill: "url(#cube-teal)", stroke: palette.ink, opacity: 0.92 },
+    { id: "origami-back", normal: [0, 0, -1], verts: [[h, -h, -h], [-h, -h, -h], [-h, h, -h], [h, h, -h]], fill: "url(#cube-teal)", stroke: palette.ink, opacity: 0.92 },
+    { id: "origami-right", normal: [1, 0, 0], verts: [[h, -h, h], [h, -h, -h], [h, h, -h], [h, h, h]], fill: "url(#cube-terra)", stroke: palette.ink, opacity: 0.92 },
+    { id: "origami-left", normal: [-1, 0, 0], verts: [[-h, -h, -h], [-h, -h, h], [-h, h, h], [-h, h, -h]], fill: "url(#cube-terra)", stroke: palette.ink, opacity: 0.92 },
   ];
 
   const out: OrigamiFacet[] = [];
   for (const f of cubeFaces) {
     const rn = rot(f.normal[0], f.normal[1], f.normal[2]);
-    if (rn.z <= 0.01) continue; // strict backface culling
+    if (rn.z <= 0.01) continue;
     const pts = f.verts.map(([x, y, z]) => proj(x, y, z));
     out.push({
       id: f.id,
@@ -181,26 +252,28 @@ export function computeOrigamiCubeFacets(
       fill: f.fill,
       stroke: f.stroke,
       opacity: f.opacity,
-      depth: pts.reduce((a, p) => a + p.z, 0) / pts.length,
+      depth: pts.reduce((acc, p) => acc + p.z, 0) / pts.length,
     });
   }
 
-  // Two crisp hinged origami wing triangles unfolding symmetrically above the top edge
-  const wLift = 0.22 + wingOpen * 0.32;
-  const wSpan = 0.34 + wingOpen * 0.24;
-  const wings: Array<{ id: string; verts: Array<[number, number, number]>; fill: string }> = [
-    { id: "origami-wing-l", verts: [[-h, h, -h], [-h, h, h], [-h - wSpan * 0.45, h + wLift, 0]], fill: "url(#cube-brass)" },
-    { id: "origami-wing-r", verts: [[h, h, -h], [h, h, h], [h + wSpan * 0.45, h + wLift, 0]], fill: "url(#cube-brass)" },
+  const lift = 0.28 + wingOpen * 0.44;
+  const wingSpread = 0.72 + wingOpen * 0.34;
+  const wings: Array<{ id: string; verts: Array<[number, number, number]>; fill: string; stroke: string; opacity: number }> = [
+    { id: "origami-wing-a", verts: [[-h, h, -h], [h, h, -h], [0, h + lift, -wingSpread]], fill: "url(#cube-brass)", stroke: palette.ink, opacity: 0.9 },
+    { id: "origami-wing-b", verts: [[h, h, -h], [h, h, h], [wingSpread, h + lift, 0]], fill: "url(#cube-brass)", stroke: palette.ink, opacity: 0.88 },
+    { id: "origami-wing-c", verts: [[-h, h, h], [h, h, h], [0, h + lift * 0.88, wingSpread]], fill: "url(#cube-pine)", stroke: palette.ink, opacity: 0.82 },
+    { id: "origami-wing-d", verts: [[-h, h, -h], [-h, h, h], [-wingSpread, h + lift * 0.88, 0]], fill: "url(#cube-pine)", stroke: palette.ink, opacity: 0.82 },
   ];
+
   for (const w of wings) {
     const pts = w.verts.map(([x, y, z]) => proj(x, y, z));
     out.push({
       id: w.id,
       points: pts.map((p) => `${p.x},${p.y}`).join(" "),
       fill: w.fill,
-      stroke: "#132A23",
-      opacity: 0.9,
-      depth: pts.reduce((a, p) => a + p.z, 0) / pts.length - 0.05,
+      stroke: w.stroke,
+      opacity: w.opacity,
+      depth: pts.reduce((acc, p) => acc + p.z, 0) / pts.length,
     });
   }
 
