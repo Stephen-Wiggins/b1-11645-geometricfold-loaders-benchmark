@@ -8,7 +8,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #EDF8F6;
+  background-color: #F6F3EC;
   color: #132A23;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   overflow-x: hidden;
@@ -26,7 +26,7 @@ body {
 }
 
 .hdr {
-  height: 44px;
+  height: 46px;
   background-color: #132A23;
   color: #F8FAFC;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -41,7 +41,7 @@ body {
 .hdr-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 
 .brand-dot {
@@ -51,14 +51,14 @@ body {
 }
 
 .brand-title {
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: #F8FAFC;
 }
 
 .brand-tag {
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   letter-spacing: 0.16em;
   color: #CBD5E1;
   font-family: monospace;
@@ -85,9 +85,10 @@ body {
   color: #F8FAFC;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 7px;
-  padding: 4px 11px;
-  font-size: 0.74rem;
+  padding: 5px 12px;
+  font-size: 0.73rem;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .ghost-btn:hover {
@@ -116,7 +117,7 @@ body {
   top: 16px;
   right: 18px;
   z-index: 20;
-  background: rgba(19, 42, 35, 0.78);
+  background: rgba(19, 42, 35, 0.8);
   color: #F8FAFC;
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 999px;
@@ -147,13 +148,13 @@ body {
 }
 
 .studio-dock {
-  background: #F8FAFC;
+  background: #FAF8F3;
   color: #132A23;
-  border-top: 1px solid rgba(19, 42, 35, 0.12);
-  padding: 8px 22px 9px;
+  border-top: 1px solid rgba(19, 42, 35, 0.14);
+  padding: 9px 22px 10px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -162,12 +163,34 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.controls-row {
+  padding-top: 7px;
+  border-top: 1px solid rgba(19, 42, 35, 0.09);
+}
+
+.inspector-row {
+  padding-top: 6px;
+  border-top: 1px solid rgba(19, 42, 35, 0.07);
+  justify-content: flex-start;
   gap: 10px;
 }
 
-.secondary-row {
-  padding-top: 6px;
-  border-top: 1px solid rgba(19, 42, 35, 0.08);
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.group-lbl {
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #475569;
+  font-family: monospace;
 }
 
 .dock-cluster,
@@ -207,7 +230,7 @@ body {
   color: #FFFFFF;
   border: none;
   border-radius: 999px;
-  padding: 5px 14px;
+  padding: 5px 15px;
   font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
@@ -224,12 +247,13 @@ body {
 .dot-toggle {
   background: #FFFFFF;
   color: #1E293B;
-  border: 1px solid rgba(19, 42, 35, 0.14);
+  border: 1px solid rgba(19, 42, 35, 0.16);
   border-radius: 6px;
-  padding: 4px 8px;
+  padding: 4px 9px;
   font-size: 0.71rem;
   font-family: monospace;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .seg-tab.active,
@@ -277,14 +301,22 @@ body {
   background: #0F766E;
 }
 
-.inspector-inline {
-  font-size: 0.7rem;
-  color: #475569;
+.spec-badge {
+  font-size: 0.64rem;
   font-family: monospace;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 320px;
+  letter-spacing: 0.14em;
+  color: #0F766E;
+  border: 1px solid rgba(15, 118, 110, 0.4);
+  border-radius: 4px;
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+
+.inspector-inline {
+  font-size: 0.72rem;
+  color: #334155;
+  font-family: monospace;
+  line-height: 1.4;
 }
 
 @media (max-width: 720px) {
@@ -297,24 +329,29 @@ body {
     height: auto;
     padding: 10px 14px;
     flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .hdr-hud {
+    gap: 8px 12px;
+    font-size: 0.7rem;
   }
 
   .stage-card {
-    flex: 1;
-    min-height: 420px;
+    flex: none;
+    aspect-ratio: 1200 / 760;
+    min-height: 290px;
   }
 
   .stage-wrap {
-    flex: 1;
-    min-height: 420px;
+    height: 100%;
   }
 
   .studio-dock {
-    padding: 10px 14px;
+    padding: 10px 14px 14px;
   }
 
-  .inspector-inline {
-    max-width: 100%;
-    white-space: normal;
+  .timeline-track {
+    min-width: 100%;
   }
 }

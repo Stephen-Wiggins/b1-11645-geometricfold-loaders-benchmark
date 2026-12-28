@@ -22,6 +22,7 @@ export interface WaveBar {
   y2: number;
   opacity: number;
   color: string;
+  major: boolean;
 }
 
 export interface GeometricFoldSnapshot {
@@ -29,12 +30,12 @@ export interface GeometricFoldSnapshot {
   height: number;
   mode: LoaderMode;
   palette: AtelierPalette;
-  origamiCenter: { cx: number; cy: number; shadowRx: number; outerR: number };
+  origamiCenter: { cx: number; cy: number; shadowRx: number; outerR: number; baseCy: number };
   origamiFacets: OrigamiFacet[];
-  waveCenter: { cx: number; cy: number };
+  waveCenter: { cx: number; cy: number; r: number };
   waveBars: WaveBar[];
   waveEnvelopePoints: string;
-  waveRibbons: Array<{ d: string; color: string; opacity: number; width: number }>;
+  waveEchoPoints: string;
   waveRings: Array<{ cx: number; cy: number; r: number; dashArray: number; dashOffset: number; opacity: number }>;
   polyCenter: { cx: number; cy: number; r: number };
   polyPointsAttr: string;
@@ -43,7 +44,7 @@ export interface GeometricFoldSnapshot {
   polyCoreAttr: string;
   polyStringChords: Array<{ x1: number; y1: number; x2: number; y2: number }>;
   polyPoints: Array<{ x: number; y: number }>;
-  bays: Array<{ title: string; subtitle: string; x: number; y: number; r: number; cx: number; cy: number }>;
+  bays: Array<{ title: string; subtitle: string; x: number; y: number; w: number; h: number; cx: number; cy: number; r: number }>;
 }
 
 export function buildWaveSpinner(
@@ -56,81 +57,73 @@ export function buildWaveSpinner(
 ): {
   bars: WaveBar[];
   envelopePoints: string;
-  ribbons: Array<{ d: string; color: string; opacity: number; width: number }>;
+  echoPoints: string;
   rings: Array<{ cx: number; cy: number; r: number; dashArray: number; dashOffset: number; opacity: number }>;
 } {
   const phase = (t / DURATION_SEC) * Math.PI * 2 + seededPhase(seed, 5) * 0.5;
   const bars: WaveBar[] = [];
   const envPts: string[] = [];
-  const count = 64;
+  const echoPts: string[] = [];
+  const count = 48;
 
   for (let i = 0; i < count; i += 1) {
     const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
     const harmonic =
       0.5 +
-      0.34 * Math.sin(phase * 2 + i * 0.31) +
-      0.16 * Math.cos(phase * 3 - i * 0.55);
-    const amp = Math.max(0.14, Math.min(1.0, harmonic));
-    const rIn = baseRadius * 0.46;
-    const rOut = rIn + baseRadius * 0.48 * amp;
+      0.34 * Math.sin(phase * 2 + i * 0.38) +
+      0.16 * Math.cos(phase * 3 - i * 0.62);
+    const echoHarmonic =
+      0.46 +
+      0.28 * Math.cos(phase * 2 + i * 0.38 + 1.05) +
+      0.14 * Math.sin(phase * 3 - i * 0.52);
+
+    const amp = Math.max(0.16, Math.min(1.0, harmonic));
+    const ampEcho = Math.max(0.14, Math.min(0.95, echoHarmonic));
+    const rIn = baseRadius * 0.42;
+    const rOut = rIn + baseRadius * 0.5 * amp;
+    const rEcho = rIn + baseRadius * 0.38 * ampEcho;
+
     const x1 = Number((cx + Math.cos(angle) * rIn).toFixed(2));
     const y1 = Number((cy + Math.sin(angle) * rIn).toFixed(2));
     const x2 = Number((cx + Math.cos(angle) * rOut).toFixed(2));
     const y2 = Number((cy + Math.sin(angle) * rOut).toFixed(2));
+    const ex = Number((cx + Math.cos(angle) * rEcho).toFixed(2));
+    const ey = Number((cy + Math.sin(angle) * rEcho).toFixed(2));
+
     bars.push({
       id: `W${i + 1}`,
       x1,
       y1,
       x2,
       y2,
-      opacity: Number((0.28 + 0.55 * amp).toFixed(2)),
-      color: i % 3 === 0 ? palette.secondary : palette.primary,
+      opacity: Number((0.36 + 0.58 * amp).toFixed(2)),
+      color: i % 4 === 0 ? palette.secondary : palette.primary,
+      major: i % 4 === 0,
     });
     envPts.push(`${x2},${y2}`);
-  }
-
-  // 26 gossamer solar/acoustic interference corona ribbons (subtle silk-like mesh)
-  const ribbons: Array<{ d: string; color: string; opacity: number; width: number }> = [];
-  const loopCount = 26;
-  for (let layer = 0; layer < loopCount; layer += 1) {
-    const j = layer / loopCount;
-    const pts: string[] = [];
-    const steps = 84;
-    for (let i = 0; i <= steps; i += 1) {
-      const a = (i / steps) * Math.PI * 2;
-      const w =
-        Math.sin(6 * a + 3 * j + phase * 2) +
-        0.48 * Math.sin(10 * a - phase * 1.5 - 5 * j) +
-        0.24 * Math.cos(14 * a + j * 4);
-      const u = a + 0.1 * Math.sin(4 * a + phase + 5 * j);
-      const r = baseRadius * (0.58 + j * 0.24) + baseRadius * 0.22 * (0.62 + 0.38 * Math.sin(j * 6 + phase)) * w;
-      const px = (cx + Math.cos(u) * r).toFixed(1);
-      const py = (cy + Math.sin(u) * r).toFixed(1);
-      pts.push(i === 0 ? `M ${px} ${py}` : `L ${px} ${py}`);
-    }
-    ribbons.push({
-      d: `${pts.join(" ")} Z`,
-      color: layer % 3 === 0 ? palette.secondary : palette.primary,
-      opacity: Number((layer % 5 === 0 ? 0.38 : 0.15).toFixed(3)),
-      width: layer % 5 === 0 ? 1.05 : 0.58,
-    });
+    echoPts.push(`${ex},${ey}`);
   }
 
   const rings = [0, 1, 2].map((idx) => {
-    const r = Number((baseRadius * (0.48 + idx * 0.27)).toFixed(2));
+    const r = Number((baseRadius * (0.42 + idx * 0.29)).toFixed(2));
     const c = Number((2 * Math.PI * r).toFixed(2));
-    const frac = ((t / DURATION_SEC) * (idx % 2 === 0 ? 2 : -1.5) + idx * 0.33 + 4) % 1;
+    const frac = ((t / DURATION_SEC) * (idx % 2 === 0 ? 1.5 : -1) + idx * 0.33 + 4) % 1;
     return {
       cx,
       cy,
       r,
       dashArray: c,
       dashOffset: Number((c * (1 - frac)).toFixed(2)),
-      opacity: Number((0.62 - idx * 0.16).toFixed(2)),
+      opacity: Number((0.52 - idx * 0.14).toFixed(2)),
     };
   });
 
-  return { bars, envelopePoints: envPts.join(" "), ribbons, rings };
+  return {
+    bars,
+    envelopePoints: envPts.join(" "),
+    echoPoints: echoPts.join(" "),
+    rings,
+  };
 }
 
 export function buildGeometricSnapshot(
@@ -142,26 +135,27 @@ export function buildGeometricSnapshot(
 ): GeometricFoldSnapshot {
   const palette = ATELIER_PALETTES.find((p) => p.id === paletteId) ?? ATELIER_PALETTES[0];
   const effectiveT = reducedMotion ? 0 : t;
+
   const bays = [
-    { title: "FIG. 01 · ORIGAMI", subtitle: "Isometric Lotus", x: 54, y: 120, r: 162, cx: 218, cy: 356 },
-    { title: "FIG. 02 · CORONA", subtitle: "Harmonic Wave", x: 438, y: 120, r: 162, cx: 600, cy: 356 },
-    { title: "FIG. 03 · POLYMORPH", subtitle: "24v String Topology", x: 820, y: 120, r: 162, cx: 982, cy: 356 },
+    { title: "FIG. 01 · ORIGAMI", subtitle: "Hinged Aperture Cube", x: 64, y: 146, w: 332, h: 422, cx: 230, cy: 344, r: 122 },
+    { title: "FIG. 02 · CORONA", subtitle: "Harmonic Waveguide", x: 434, y: 146, w: 332, h: 422, cx: 600, cy: 344, r: 122 },
+    { title: "FIG. 03 · POLYMORPH", subtitle: "24-Vertex Manifold", x: 804, y: 146, w: 332, h: 422, cx: 970, cy: 344, r: 122 },
   ];
 
   const isGrid = mode === "showcase-grid";
-  const origamiCenter = isGrid ? { cx: 218, cy: 344, size: 158 } : { cx: 600, cy: 388, size: 212 };
-  const waveCenter = isGrid ? { cx: 600, cy: 356, r: 126 } : { cx: 600, cy: 352, r: 214 };
-  const polyCenter = isGrid ? { cx: 982, cy: 356, r: 122 } : { cx: 600, cy: 352, r: 210 };
+  const origamiCenter = isGrid ? { cx: 230, cy: 338, size: 158 } : { cx: 600, cy: 346, size: 238 };
+  const waveCenter = isGrid ? { cx: 600, cy: 344, r: 124 } : { cx: 600, cy: 348, r: 210 };
+  const polyCenter = isGrid ? { cx: 970, cy: 344, r: 118 } : { cx: 600, cy: 348, r: 204 };
 
   const origamiFacets = computeOrigamiCubeFacets(origamiCenter.cx, origamiCenter.cy, origamiCenter.size, effectiveT, seed, palette);
   const wave = buildWaveSpinner(waveCenter.cx, waveCenter.cy, waveCenter.r, effectiveT, seed, palette);
   const polyPoints = computePolyMorphPoints(polyCenter.cx, polyCenter.cy, polyCenter.r, effectiveT, seed, 1, 0);
-  const polyInner = computePolyMorphPoints(polyCenter.cx, polyCenter.cy, polyCenter.r, effectiveT, seed, 0.62, 0.35);
-  const polyCore = computePolyMorphPoints(polyCenter.cx, polyCenter.cy, polyCenter.r, effectiveT, seed, 0.32, -0.5);
-  const polyOuter = computePolyMorphPoints(polyCenter.cx, polyCenter.cy, polyCenter.r, effectiveT, seed, 1.18, -0.18);
+  const polyInner = computePolyMorphPoints(polyCenter.cx, polyCenter.cy, polyCenter.r, effectiveT, seed, 0.64, 0.28);
+  const polyCore = computePolyMorphPoints(polyCenter.cx, polyCenter.cy, polyCenter.r, effectiveT, seed, 0.32, -0.45);
+  const polyOuter = computePolyMorphPoints(polyCenter.cx, polyCenter.cy, polyCenter.r, effectiveT, seed, 1.14, -0.14);
 
   const polyStringChords = polyPoints.map((pt, i) => {
-    const target = polyInner[(i + 5) % polyInner.length];
+    const target = polyInner[(i + 4) % polyInner.length];
     return { x1: pt.x, y1: pt.y, x2: target.x, y2: target.y };
   });
 
@@ -172,15 +166,16 @@ export function buildGeometricSnapshot(
     palette,
     origamiCenter: {
       cx: origamiCenter.cx,
-      cy: origamiCenter.cy + origamiCenter.size * 0.66,
-      shadowRx: Number((origamiCenter.size * 0.56).toFixed(2)),
-      outerR: Number((origamiCenter.size * 0.82).toFixed(2)),
+      cy: origamiCenter.cy,
+      baseCy: origamiCenter.cy + origamiCenter.size * 0.64,
+      shadowRx: Number((origamiCenter.size * 0.44).toFixed(2)),
+      outerR: Number((origamiCenter.size * 0.72).toFixed(2)),
     },
     origamiFacets,
-    waveCenter: { cx: waveCenter.cx, cy: waveCenter.cy },
+    waveCenter,
     waveBars: wave.bars,
     waveEnvelopePoints: wave.envelopePoints,
-    waveRibbons: wave.ribbons,
+    waveEchoPoints: wave.echoPoints,
     waveRings: wave.rings,
     polyCenter,
     polyPointsAttr: polyPoints.map((p) => `${p.x},${p.y}`).join(" "),
@@ -210,16 +205,22 @@ export function serializeGeometricSvg(
 
   const gridLines: string[] = [];
   for (let gx = 40; gx < snap.width; gx += 40) {
-    gridLines.push(`    <line x1="${gx}" y1="0" x2="${gx}" y2="${snap.height}" stroke="${pal.primary}" stroke-opacity="0.1" stroke-width="0.6" />`);
+    const major = gx % 160 === 0;
+    gridLines.push(
+      `    <line x1="${gx}" y1="0" x2="${gx}" y2="${snap.height}" stroke="${pal.primary}" stroke-opacity="${major ? 0.14 : 0.06}" stroke-width="${major ? 0.8 : 0.5}" />`,
+    );
   }
   for (let gy = 40; gy < snap.height; gy += 40) {
-    gridLines.push(`    <line x1="0" y1="${gy}" x2="${snap.width}" y2="${gy}" stroke="${pal.primary}" stroke-opacity="0.1" stroke-width="0.6" />`);
+    const major = gy % 160 === 0;
+    gridLines.push(
+      `    <line x1="0" y1="${gy}" x2="${snap.width}" y2="${gy}" stroke="${pal.primary}" stroke-opacity="${major ? 0.14 : 0.06}" stroke-width="${major ? 0.8 : 0.5}" />`,
+    );
   }
 
   const cubeXml = showCube
     ? [
-        `    <circle cx="${snap.origamiCenter.cx}" cy="${snap.origamiCenter.cy - 102}" r="${snap.origamiCenter.outerR}" fill="none" stroke="${pal.muted}" stroke-dasharray="3 6" stroke-width="0.9" />`,
-        `    <ellipse cx="${snap.origamiCenter.cx}" cy="${snap.origamiCenter.cy}" rx="${snap.origamiCenter.shadowRx}" ry="15" fill="${pal.ink}" fill-opacity="0.12" />`,
+        `    <circle cx="${snap.origamiCenter.cx}" cy="${snap.origamiCenter.cy}" r="${snap.origamiCenter.outerR}" fill="none" stroke="${pal.muted}" stroke-opacity="0.24" stroke-dasharray="3 6" stroke-width="0.85" />`,
+        `    <ellipse cx="${snap.origamiCenter.cx}" cy="${snap.origamiCenter.baseCy}" rx="${snap.origamiCenter.shadowRx}" ry="13" fill="${pal.ink}" fill-opacity="0.1" />`,
         ...snap.origamiFacets.map(
           (f) =>
             `    <polygon data-facet-id="${f.id}" points="${f.points}" fill="${f.fill}" fill-opacity="${f.opacity}" stroke="${f.stroke}" stroke-width="1.2" stroke-linejoin="round" />`,
@@ -229,18 +230,15 @@ export function serializeGeometricSvg(
 
   const waveXml = showWave
     ? [
-        ...snap.waveRibbons.map(
-          (r) =>
-            `    <path d="${r.d}" fill="none" stroke="${r.color}" stroke-opacity="${r.opacity}" stroke-width="${r.width}" />`,
-        ),
-        `    <polygon points="${snap.waveEnvelopePoints}" fill="${pal.primary}" fill-opacity="0.08" stroke="${pal.primary}" stroke-opacity="0.44" stroke-width="1.1" stroke-linejoin="round" />`,
+        `    <polygon points="${snap.waveEchoPoints}" fill="none" stroke="${pal.secondary}" stroke-opacity="0.26" stroke-width="1" stroke-linejoin="round" />`,
+        `    <polygon points="${snap.waveEnvelopePoints}" fill="${pal.primary}" fill-opacity="0.09" stroke="${pal.primary}" stroke-opacity="0.56" stroke-width="1.35" stroke-linejoin="round" />`,
         ...snap.waveRings.map(
           (r) =>
-            `    <circle cx="${r.cx}" cy="${r.cy}" r="${r.r}" fill="none" stroke="${pal.primary}" stroke-opacity="${r.opacity}" stroke-width="1.2" stroke-dasharray="${r.dashArray}" stroke-dashoffset="${r.dashOffset}" />`,
+            `    <circle cx="${r.cx}" cy="${r.cy}" r="${r.r}" fill="none" stroke="${pal.primary}" stroke-opacity="${r.opacity}" stroke-width="1.15" stroke-dasharray="${r.dashArray}" stroke-dashoffset="${r.dashOffset}" />`,
         ),
         ...snap.waveBars.map(
           (b) =>
-            `    <line data-wave-id="${b.id}" x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="${b.color}" stroke-width="1.8" stroke-linecap="round" opacity="${b.opacity}" />`,
+            `    <line data-wave-id="${b.id}" x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="${b.color}" stroke-width="${b.major ? 2.1 : 1.4}" stroke-linecap="round" opacity="${b.opacity}" />`,
         ),
       ].join("\n")
     : "";
@@ -249,15 +247,15 @@ export function serializeGeometricSvg(
     ? [
         ...snap.polyStringChords.map(
           (ch) =>
-            `    <line x1="${ch.x1}" y1="${ch.y1}" x2="${ch.x2}" y2="${ch.y2}" stroke="${pal.primary}" stroke-opacity="0.32" stroke-width="0.75" />`,
+            `    <line x1="${ch.x1}" y1="${ch.y1}" x2="${ch.x2}" y2="${ch.y2}" stroke="${pal.primary}" stroke-opacity="0.22" stroke-width="0.7" />`,
         ),
-        `    <polygon points="${snap.polyOuterAttr}" fill="none" stroke="${pal.primary}" stroke-opacity="0.28" stroke-dasharray="4 4" stroke-width="1" />`,
+        `    <polygon points="${snap.polyOuterAttr}" fill="none" stroke="${pal.primary}" stroke-opacity="0.24" stroke-dasharray="4 4" stroke-width="1" />`,
         `    <polygon data-morph-poly="true" points="${snap.polyPointsAttr}" fill="url(#poly-fill)" stroke="${pal.primary}" stroke-width="2" stroke-linejoin="round" />`,
-        `    <polygon points="${snap.polyInnerAttr}" fill="${pal.secondary}" fill-opacity="0.14" stroke="${pal.secondary}" stroke-width="1.5" stroke-linejoin="round" />`,
+        `    <polygon points="${snap.polyInnerAttr}" fill="${pal.secondary}" fill-opacity="0.12" stroke="${pal.secondary}" stroke-width="1.4" stroke-linejoin="round" />`,
         `    <polygon points="${snap.polyCoreAttr}" fill="${pal.tertiary}" fill-opacity="0.2" stroke="${pal.tertiary}" stroke-width="1.2" stroke-linejoin="round" />`,
         ...snap.polyPoints.map(
           (p, idx) =>
-            `    <circle data-vertex-id="V${idx + 1}" cx="${p.x}" cy="${p.y}" r="2.2" fill="${pal.bgTop}" stroke="${pal.secondary}" stroke-width="1.3" />`,
+            `    <circle data-vertex-id="V${idx + 1}" cx="${p.x}" cy="${p.y}" r="${idx % 4 === 0 ? 3.2 : 2.1}" fill="${pal.paper}" stroke="${idx % 4 === 0 ? pal.secondary : pal.primary}" stroke-width="1.35" />`,
         ),
       ].join("\n")
     : "";
@@ -266,11 +264,7 @@ export function serializeGeometricSvg(
   return [
     `<svg xmlns="${ns}" viewBox="0 0 ${snap.width} ${snap.height}" width="${snap.width}" height="${snap.height}">`,
     `  <defs>`,
-    `    <linearGradient id="cube-teal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${pal.primary}" /><stop offset="100%" stop-color="${pal.ink}" /></linearGradient>`,
-    `    <linearGradient id="cube-terra" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${pal.secondary}" /><stop offset="100%" stop-color="${pal.tertiary}" /></linearGradient>`,
-    `    <linearGradient id="cube-pine" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${pal.primary}" /><stop offset="100%" stop-color="${pal.ink}" /></linearGradient>`,
-    `    <linearGradient id="cube-brass" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${pal.tertiary}" /><stop offset="100%" stop-color="${pal.secondary}" /></linearGradient>`,
-    `    <linearGradient id="poly-fill" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${pal.primary}" stop-opacity="0.22" /><stop offset="100%" stop-color="${pal.secondary}" stop-opacity="0.12" /></linearGradient>`,
+    `    <linearGradient id="poly-fill" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${pal.primary}" stop-opacity="0.2" /><stop offset="100%" stop-color="${pal.secondary}" stop-opacity="0.1" /></linearGradient>`,
     `  </defs>`,
     `  <rect width="${snap.width}" height="${snap.height}" fill="${pal.bgTop}" />`,
     `  <g data-layer="drafting-grid" visibility="${layers["drafting-grid"] ? "visible" : "hidden"}">`,
@@ -282,7 +276,7 @@ export function serializeGeometricSvg(
     polyXml,
     `  </g>`,
     `  <g data-layer="phase-telemetry" visibility="${layers["phase-telemetry"] ? "visible" : "hidden"}">`,
-    `    <text x="600" y="692" text-anchor="middle" fill="${pal.ink}" font-family="monospace" font-size="11" letter-spacing="2">GEOMETRICFOLD · ${mode.toUpperCase()} · ${snap.polyPoints.length}V · SEED ${seed}</text>`,
+    `    <text x="600" y="690" text-anchor="middle" fill="${pal.ink}" font-family="monospace" font-size="11" letter-spacing="2">GEOMETRICFOLD · ${mode.toUpperCase()} · ${snap.polyPoints.length}V · SEED ${seed}</text>`,
     `  </g>`,
     `</svg>`,
   ].join("\n");

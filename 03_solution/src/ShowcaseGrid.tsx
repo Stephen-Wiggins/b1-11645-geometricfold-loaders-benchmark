@@ -10,7 +10,6 @@ import {
   STAGE_HEIGHT,
   STAGE_WIDTH,
   clampTime,
-  seededPhase,
 } from "./PolyMorphLoader";
 import {
   LayerKey,
@@ -46,17 +45,17 @@ const LAYER_META: Array<{ id: LayerKey; label: string }> = [
 const HOTSPOTS = [
   {
     id: "hs1",
-    x: 56,
+    x: 64,
     y: 632,
     label: "ORIGAMI",
-    text: "Origami Cube + Acoustic Corona · 固定 viewBox 纯合成属性驱动，零布局回流",
+    text: "Origami Cube + Acoustic Corona · 等轴铰接折纸与谐波波导，固定 viewBox 纯合成属性零回流",
   },
   {
     id: "hs2",
-    x: 1068,
+    x: 1020,
     y: 632,
     label: "24V MORPH",
-    text: `Polygon Morph · 恒定 ${MORPH_VERTEX_COUNT} 顶点周向重采样插值（Triangle→Square→Hex→Oct→Star）`,
+    text: `Polygon Morph · 恒定 ${MORPH_VERTEX_COUNT} 顶点周向重采样插值（Triangle -> Square -> Hex -> Octa -> Star）`,
   },
 ] as const;
 
@@ -122,69 +121,22 @@ export const ShowcaseGrid: React.FC = () => {
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const effectiveT = reducedMotion ? 0 : t;
-    const sky = ctx.createLinearGradient(0, 0, 0, STAGE_HEIGHT);
-    sky.addColorStop(0, pal.bgTop);
-    sky.addColorStop(1, pal.bgBottom);
-    ctx.fillStyle = sky;
+    // Clean warm architectural drafting sheet (zero noisy stripes behind SVG figures)
+    const sheet = ctx.createRadialGradient(STAGE_WIDTH * 0.5, STAGE_HEIGHT * 0.45, 60, STAGE_WIDTH * 0.5, STAGE_HEIGHT * 0.48, 760);
+    sheet.addColorStop(0, pal.paper);
+    sheet.addColorStop(0.65, pal.bgTop);
+    sheet.addColorStop(1, pal.bgBottom);
+    ctx.fillStyle = sheet;
     ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
 
-    // Subtle luminous center aperture halo (Tidelines sun atmosphere)
-    const sunGrad = ctx.createRadialGradient(600, 310, 28, 600, 310, 520);
-    sunGrad.addColorStop(0, `${pal.secondary}26`);
-    sunGrad.addColorStop(0.42, `${pal.primary}14`);
-    sunGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = sunGrad;
+    // Subtle matte cotton vignette halo centered over the stage focal line
+    const halo = ctx.createRadialGradient(STAGE_WIDTH * 0.5, 344, 40, STAGE_WIDTH * 0.5, 344, 440);
+    halo.addColorStop(0, `${pal.primary}0C`);
+    halo.addColorStop(0.65, `${pal.secondary}06`);
+    halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = halo;
     ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
-
-    // Delicate wind drift hairlines in upper atmosphere
-    for (let i = 0; i < 42; i += 1) {
-      const u1 = seededPhase(seed + 13, i);
-      const u2 = seededPhase(seed + 29, i);
-      const sx = u1 * STAGE_WIDTH + Math.sin(effectiveT * 0.45 + i) * 28;
-      const sy = 34 + u2 * 330;
-      const sw = 32 + u1 * 130;
-      const lg = ctx.createLinearGradient(sx - sw, 0, sx + sw, 0);
-      lg.addColorStop(0, "rgba(255,255,255,0)");
-      lg.addColorStop(0.5, `${pal.primary}1A`);
-      lg.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = lg;
-      ctx.fillRect(sx - sw, sy, sw * 2, 1);
-    }
-
-    // 14-row perspective Tidelines bathymetric wave ridges across bottom horizon
-    for (let layer = 0; layer < 14; layer += 1) {
-      const depthFrac = layer / 13;
-      const baseY = 516 + layer * 16.5;
-      ctx.beginPath();
-      ctx.moveTo(0, STAGE_HEIGHT);
-      const pts: Array<[number, number]> = [];
-      for (let x = 0; x <= STAGE_WIDTH; x += 18) {
-        const y =
-          baseY +
-          Math.sin(x * 0.0065 + effectiveT * 0.65 + layer * 0.46) * (10 + depthFrac * 10) +
-          Math.cos(x * 0.015 - effectiveT * 0.35 + layer * 0.25) * 5;
-        pts.push([x, y]);
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(STAGE_WIDTH, STAGE_HEIGHT);
-      ctx.closePath();
-      ctx.fillStyle = pal.primary;
-      ctx.globalAlpha = 0.024 + depthFrac * 0.055;
-      ctx.fill();
-
-      ctx.beginPath();
-      pts.forEach(([px, py], idx) => {
-        if (idx === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      ctx.strokeStyle = layer % 3 === 0 ? "#FFFFFF" : pal.waveStroke;
-      ctx.globalAlpha = layer % 3 === 0 ? 0.55 : 0.22;
-      ctx.lineWidth = layer % 3 === 0 ? 1.15 : 0.65;
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  }, [t, seed, reducedMotion, pal]);
+  }, [pal]);
 
   useEffect(() => {
     window.__LOADER_DEBUG__ = {
@@ -242,7 +194,7 @@ export const ShowcaseGrid: React.FC = () => {
     <div className={zenMode ? "app-shell zen-mode" : "app-shell"}>
       <header className="hdr" data-testid="hdr">
         <div className="hdr-brand">
-          <span className="brand-dot" style={{ backgroundColor: pal.secondary }} />
+          <span className="brand-dot" style={{ backgroundColor: pal.secondaryLight }} />
           <span className="brand-title">GeometricFold</span>
           <span className="brand-tag">ATELIER</span>
         </div>
@@ -260,7 +212,7 @@ export const ShowcaseGrid: React.FC = () => {
             className="ghost-btn"
             onClick={handleExportSvg}
           >
-            导出 SVG
+            Export SVG
           </button>
           <button
             type="button"
@@ -268,7 +220,7 @@ export const ShowcaseGrid: React.FC = () => {
             className="ghost-btn"
             onClick={() => setZenMode((z) => !z)}
           >
-            {zenMode ? "退出全屏" : "全屏"}
+            {zenMode ? "Exit Zen" : "Zen View"}
           </button>
         </div>
       </header>
@@ -279,7 +231,7 @@ export const ShowcaseGrid: React.FC = () => {
           data-testid="stage-card"
           style={{
             backgroundColor: pal.bgTop,
-            backgroundImage: `linear-gradient(180deg, ${pal.bgTop} 0%, ${pal.bgBottom} 100%)`,
+            backgroundImage: `radial-gradient(circle at 50% 45%, ${pal.paper} 0%, ${pal.bgTop} 65%, ${pal.bgBottom} 100%)`,
           }}
         >
           {zenMode && (
@@ -288,7 +240,7 @@ export const ShowcaseGrid: React.FC = () => {
               className="zen-exit"
               onClick={() => setZenMode(false)}
             >
-              Esc · 返回工坊
+              Esc · Exit Zen View
             </button>
           )}
           <div className="stage-wrap">
@@ -308,92 +260,93 @@ export const ShowcaseGrid: React.FC = () => {
               aria-label="GeometricFold Non-Blocking SVG Loaders"
             >
               <defs>
-                <linearGradient id="cube-teal" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={pal.primary} />
-                  <stop offset="100%" stopColor={pal.ink} />
-                </linearGradient>
-                <linearGradient id="cube-terra" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={pal.secondary} />
-                  <stop offset="100%" stopColor={pal.tertiary} />
-                </linearGradient>
-                <linearGradient id="cube-pine" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={pal.primary} />
-                  <stop offset="100%" stopColor={pal.ink} />
-                </linearGradient>
-                <linearGradient id="cube-brass" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={pal.tertiary} />
-                  <stop offset="100%" stopColor={pal.secondary} />
-                </linearGradient>
                 <linearGradient id="poly-fill" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={pal.primary} stopOpacity={0.2} />
+                  <stop offset="0%" stopColor={pal.primary} stopOpacity={0.22} />
                   <stop offset="100%" stopColor={pal.secondary} stopOpacity={0.12} />
                 </linearGradient>
               </defs>
 
               <g data-layer="drafting-grid" visibility={layers["drafting-grid"] ? "visible" : "hidden"}>
-                {Array.from({ length: 29 }, (_, i) => (i + 1) * 40).map((gx) => (
-                  <line
-                    key={`gx-${gx}`}
-                    x1={gx}
-                    y1={0}
-                    x2={gx}
-                    y2={STAGE_HEIGHT}
-                    stroke={pal.primary}
-                    strokeOpacity={0.075}
-                    strokeWidth={0.55}
-                  />
-                ))}
-                {Array.from({ length: 17 }, (_, i) => (i + 1) * 40).map((gy) => (
-                  <line
-                    key={`gy-${gy}`}
-                    x1={0}
-                    y1={gy}
-                    x2={STAGE_WIDTH}
-                    y2={gy}
-                    stroke={pal.primary}
-                    strokeOpacity={0.075}
-                    strokeWidth={0.55}
-                  />
-                ))}
-                {/* Open, unboxed Bauhaus triptych datum rings (zero SaaS cards) */}
+                {Array.from({ length: 29 }, (_, i) => (i + 1) * 40).map((gx) => {
+                  const major = gx % 160 === 0;
+                  return (
+                    <line
+                      key={`gx-${gx}`}
+                      x1={gx}
+                      y1={0}
+                      x2={gx}
+                      y2={STAGE_HEIGHT}
+                      stroke={pal.primary}
+                      strokeOpacity={major ? 0.12 : 0.055}
+                      strokeWidth={major ? 0.8 : 0.5}
+                    />
+                  );
+                })}
+                {Array.from({ length: 17 }, (_, i) => (i + 1) * 40).map((gy) => {
+                  const major = gy % 160 === 0;
+                  return (
+                    <line
+                      key={`gy-${gy}`}
+                      x1={0}
+                      y1={gy}
+                      x2={STAGE_WIDTH}
+                      y2={gy}
+                      stroke={pal.primary}
+                      strokeOpacity={major ? 0.12 : 0.055}
+                      strokeWidth={major ? 0.8 : 0.5}
+                    />
+                  );
+                })}
+
+                {/* Clean Swiss gallery specimen frames in showcase-grid */}
                 {mode === "showcase-grid" &&
                   snap.bays.map((b, idx) => (
                     <g key={b.title} data-testid={`bay-0${idx + 1}`}>
+                      <rect
+                        x={b.x}
+                        y={b.y}
+                        width={b.w}
+                        height={b.h}
+                        rx={12}
+                        fill={pal.paper}
+                        fillOpacity={0.58}
+                        stroke={pal.primary}
+                        strokeOpacity={0.2}
+                        strokeWidth={1}
+                      />
+                      {/* Corner architectural datum hairlines */}
+                      <path
+                        d={`M ${b.x + 14} ${b.y} L ${b.x} ${b.y} L ${b.x} ${b.y + 14} M ${b.x + b.w - 14} ${b.y} L ${b.x + b.w} ${b.y} L ${b.x + b.w} ${b.y + 14}`}
+                        fill="none"
+                        stroke={pal.secondary}
+                        strokeOpacity={0.65}
+                        strokeWidth={1.5}
+                      />
                       <circle
                         cx={b.cx}
                         cy={b.cy}
                         r={b.r}
-                        fill={pal.bgTop}
-                        fillOpacity={0.24}
-                        stroke={pal.primary}
-                        strokeOpacity={0.2}
-                        strokeWidth={0.9}
-                        strokeDasharray="4 6"
-                      />
-                      <circle
-                        cx={b.cx}
-                        cy={b.cy}
-                        r={b.r + 14}
                         fill="none"
                         stroke={pal.primary}
-                        strokeOpacity={0.12}
-                        strokeWidth={0.7}
+                        strokeOpacity={0.14}
+                        strokeWidth={0.85}
+                        strokeDasharray="3 6"
                       />
                       <text
                         x={b.cx}
-                        y={558}
+                        y={b.y + b.h - 46}
                         textAnchor="middle"
                         fill={pal.ink}
                         fontFamily="monospace"
                         fontSize="10.5"
                         fontWeight="700"
-                        letterSpacing="2.2"
+                        letterSpacing="2"
                       >
                         {b.title}
                       </text>
                       <text
                         x={b.cx}
-                        y={576}
+                        y={b.y + b.h - 24}
                         textAnchor="middle"
                         fill={pal.muted}
                         fontFamily="Georgia, serif"
@@ -411,21 +364,21 @@ export const ShowcaseGrid: React.FC = () => {
                   <g data-testid="origami-group">
                     <circle
                       cx={snap.origamiCenter.cx}
-                      cy={snap.origamiCenter.cy - 102}
+                      cy={snap.origamiCenter.cy}
                       r={snap.origamiCenter.outerR}
                       fill="none"
                       stroke={pal.muted}
-                      strokeOpacity={0.35}
+                      strokeOpacity={0.22}
                       strokeDasharray="3 6"
-                      strokeWidth={0.8}
+                      strokeWidth={0.85}
                     />
                     <ellipse
                       cx={snap.origamiCenter.cx}
-                      cy={snap.origamiCenter.cy}
+                      cy={snap.origamiCenter.baseCy}
                       rx={snap.origamiCenter.shadowRx}
-                      ry={14}
+                      ry={12}
                       fill={pal.ink}
-                      fillOpacity={0.12}
+                      fillOpacity={0.1}
                     />
                     {snap.origamiFacets.map((f) => (
                       <polygon
@@ -435,7 +388,7 @@ export const ShowcaseGrid: React.FC = () => {
                         fill={f.fill}
                         fillOpacity={f.opacity}
                         stroke={f.stroke}
-                        strokeWidth={1.1}
+                        strokeWidth={1.15}
                         strokeLinejoin="round"
                       />
                     ))}
@@ -444,23 +397,21 @@ export const ShowcaseGrid: React.FC = () => {
 
                 {showWave && (
                   <g data-testid="wave-group">
-                    {snap.waveRibbons.map((r, idx) => (
-                      <path
-                        key={`rb-${idx}`}
-                        d={r.d}
-                        fill="none"
-                        stroke={r.color}
-                        strokeOpacity={r.opacity}
-                        strokeWidth={r.width}
-                      />
-                    ))}
+                    <polygon
+                      points={snap.waveEchoPoints}
+                      fill="none"
+                      stroke={pal.secondary}
+                      strokeOpacity={0.26}
+                      strokeWidth={1.0}
+                      strokeLinejoin="round"
+                    />
                     <polygon
                       points={snap.waveEnvelopePoints}
                       fill={pal.primary}
-                      fillOpacity={0.07}
+                      fillOpacity={0.09}
                       stroke={pal.primary}
-                      strokeOpacity={0.42}
-                      strokeWidth={1.1}
+                      strokeOpacity={0.56}
+                      strokeWidth={1.35}
                       strokeLinejoin="round"
                     />
                     {snap.waveRings.map((r, idx) => (
@@ -486,7 +437,7 @@ export const ShowcaseGrid: React.FC = () => {
                         x2={b.x2}
                         y2={b.y2}
                         stroke={b.color}
-                        strokeWidth={1.8}
+                        strokeWidth={b.major ? 2.1 : 1.4}
                         strokeLinecap="round"
                         opacity={b.opacity}
                       />
@@ -495,10 +446,15 @@ export const ShowcaseGrid: React.FC = () => {
                       cx={snap.waveCenter.cx}
                       cy={snap.waveCenter.cy}
                       r={14}
-                      fill={pal.bgTop}
-                      fillOpacity={0.85}
+                      fill={pal.paper}
                       stroke={pal.secondary}
-                      strokeWidth={1.5}
+                      strokeWidth={1.6}
+                    />
+                    <circle
+                      cx={snap.waveCenter.cx}
+                      cy={snap.waveCenter.cy}
+                      r={4}
+                      fill={pal.primary}
                     />
                   </g>
                 )}
@@ -508,10 +464,10 @@ export const ShowcaseGrid: React.FC = () => {
                     <circle
                       cx={snap.polyCenter.cx}
                       cy={snap.polyCenter.cy}
-                      r={snap.polyCenter.r * 1.18}
+                      r={snap.polyCenter.r * 1.14}
                       fill="none"
                       stroke={pal.muted}
-                      strokeOpacity={0.35}
+                      strokeOpacity={0.26}
                       strokeDasharray="3 5"
                       strokeWidth={0.8}
                     />
@@ -523,15 +479,15 @@ export const ShowcaseGrid: React.FC = () => {
                         x2={ch.x2}
                         y2={ch.y2}
                         stroke={pal.primary}
-                        strokeOpacity={0.32}
-                        strokeWidth={0.75}
+                        strokeOpacity={0.22}
+                        strokeWidth={0.7}
                       />
                     ))}
                     <polygon
                       points={snap.polyOuterAttr}
                       fill="none"
                       stroke={pal.primary}
-                      strokeOpacity={0.28}
+                      strokeOpacity={0.24}
                       strokeDasharray="4 4"
                       strokeWidth={1.0}
                     />
@@ -547,9 +503,9 @@ export const ShowcaseGrid: React.FC = () => {
                     <polygon
                       points={snap.polyInnerAttr}
                       fill={pal.secondary}
-                      fillOpacity={0.14}
+                      fillOpacity={0.12}
                       stroke={pal.secondary}
-                      strokeWidth={1.5}
+                      strokeWidth={1.4}
                       strokeLinejoin="round"
                     />
                     <polygon
@@ -566,10 +522,10 @@ export const ShowcaseGrid: React.FC = () => {
                         data-vertex-id={`V${idx + 1}`}
                         cx={p.x}
                         cy={p.y}
-                        r={2.2}
-                        fill={pal.bgTop}
-                        stroke={pal.secondary}
-                        strokeWidth={1.3}
+                        r={idx % 4 === 0 ? 3.2 : 2.1}
+                        fill={pal.paper}
+                        stroke={idx % 4 === 0 ? pal.secondary : pal.primary}
+                        strokeWidth={1.35}
                       />
                     ))}
                   </g>
@@ -577,49 +533,48 @@ export const ShowcaseGrid: React.FC = () => {
               </g>
 
               <g data-layer="phase-telemetry" visibility={layers["phase-telemetry"] ? "visible" : "hidden"}>
-                {/* Editorial Tidelines-style artwork legend */}
                 <text
-                  x={54}
-                  y={70}
+                  x={64}
+                  y={66}
                   fill={pal.ink}
                   fontFamily="Georgia, 'Times New Roman', serif"
                   fontStyle="italic"
-                  fontSize="30"
-                  letterSpacing="1.6"
+                  fontSize="28"
+                  letterSpacing="1.2"
                 >
-                  Tideline Fold
+                  {modeObj.label}
                 </text>
                 <text
-                  x={56}
-                  y={94}
+                  x={66}
+                  y={88}
                   fill={pal.muted}
                   fontFamily="monospace"
-                  fontSize="10.5"
-                  letterSpacing="2.4"
+                  fontSize="10"
+                  letterSpacing="2.2"
                 >
                   {modeObj.subtitle}
                 </text>
-                <g transform="translate(1078, 64)">
+                <g transform="translate(1088, 60)">
                   {[0, 1, 2, 3].map((dotIdx) => (
                     <circle
                       key={dotIdx}
                       cx={dotIdx * 16}
                       cy={0}
-                      r={3}
+                      r={3.2}
                       fill={dotIdx <= phaseIndex ? pal.secondary : pal.primary}
-                      fillOpacity={dotIdx <= phaseIndex ? 0.92 : 0.25}
+                      fillOpacity={dotIdx <= phaseIndex ? 0.94 : 0.24}
                     />
                   ))}
                 </g>
                 <text
                   data-testid="stage-telemetry"
                   x={600}
-                  y={672}
+                  y={684}
                   textAnchor="middle"
                   fill={pal.ink}
-                  fillOpacity={0.68}
+                  fillOpacity={0.62}
                   fontFamily="monospace"
-                  fontSize="10.5"
+                  fontSize="10"
                   fontWeight="600"
                   letterSpacing="2"
                 >
@@ -627,50 +582,49 @@ export const ShowcaseGrid: React.FC = () => {
                 </text>
               </g>
 
-              {HOTSPOTS.map((hs) => (
-                <g
-                  key={hs.id}
-                  data-testid={hs.id}
-                  className="hotspot-dot"
-                  style={{ cursor: "pointer" }}
-                  onClick={() => setActiveHotspot(hs.id)}
-                >
-                  <rect
-                    x={hs.x - 14}
-                    y={hs.y - 14}
-                    width={106}
-                    height={28}
-                    rx={14}
-                    fill="transparent"
-                  />
-                  <circle
-                    cx={hs.x}
-                    cy={hs.y}
-                    r={10}
-                    fill="none"
-                    stroke={activeHotspot === hs.id ? pal.secondary : pal.primary}
-                    strokeOpacity={activeHotspot === hs.id ? 0.9 : 0.4}
-                    strokeWidth={1}
-                  />
-                  <circle
-                    cx={hs.x}
-                    cy={hs.y}
-                    r={3}
-                    fill={activeHotspot === hs.id ? pal.secondary : pal.primary}
-                  />
-                  <text
-                    x={hs.x + 15}
-                    y={hs.y + 3.5}
-                    fill={pal.ink}
-                    fillOpacity={activeHotspot === hs.id ? 0.95 : 0.58}
-                    fontFamily="monospace"
-                    fontSize="9.5"
-                    letterSpacing="1.6"
+              {HOTSPOTS.map((hs) => {
+                const isActive = activeHotspot === hs.id;
+                return (
+                  <g
+                    key={hs.id}
+                    data-testid={hs.id}
+                    className="hotspot-dot"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => setActiveHotspot(hs.id)}
                   >
-                    {hs.label}
-                  </text>
-                </g>
-              ))}
+                    <rect
+                      x={hs.x - 16}
+                      y={hs.y - 14}
+                      width={116}
+                      height={28}
+                      rx={14}
+                      fill={isActive ? pal.paper : "transparent"}
+                      fillOpacity={isActive ? 0.85 : 0}
+                      stroke={isActive ? pal.secondary : pal.primary}
+                      strokeOpacity={isActive ? 0.65 : 0.24}
+                      strokeWidth={0.95}
+                    />
+                    <circle
+                      cx={hs.x}
+                      cy={hs.y}
+                      r={4}
+                      fill={isActive ? pal.secondary : pal.primary}
+                    />
+                    <text
+                      x={hs.x + 14}
+                      y={hs.y + 3.5}
+                      fill={pal.ink}
+                      fillOpacity={isActive ? 0.98 : 0.68}
+                      fontFamily="monospace"
+                      fontSize="9.5"
+                      fontWeight={isActive ? "700" : "500"}
+                      letterSpacing="1.6"
+                    >
+                      {hs.label}
+                    </text>
+                  </g>
+                );
+              })}
             </svg>
           </div>
         </section>
@@ -706,10 +660,18 @@ export const ShowcaseGrid: React.FC = () => {
               >
                 {`Speed: ${speed}x`}
               </button>
+              <button
+                type="button"
+                data-testid="reduced-btn"
+                className={reducedMotion ? "tool-btn active" : "tool-btn"}
+                onClick={handleToggleReduced}
+              >
+                {`Reduced: ${reducedMotion ? "ON" : "OFF"}`}
+              </button>
             </div>
 
             <div className="timeline-track">
-              <span className="time-readout">{`00:0${t.toFixed(2)}`}</span>
+              <span className="time-readout">{`${t.toFixed(2)}s`}</span>
               <input
                 data-testid="time-slider"
                 className="scrubber"
@@ -723,92 +685,102 @@ export const ShowcaseGrid: React.FC = () => {
                   setT(clampTime(Number(e.target.value)));
                 }}
               />
-              <span className="time-readout">{`00:0${DURATION_SEC.toFixed(2)}`}</span>
-            </div>
-
-            <div className="dock-cluster">
-              <button
-                type="button"
-                data-testid="reduced-btn"
-                className={reducedMotion ? "tool-btn active" : "tool-btn"}
-                onClick={handleToggleReduced}
-              >
-                {`Reduced: ${reducedMotion ? "ON" : "OFF"}`}
-              </button>
+              <span className="time-readout">{`${DURATION_SEC.toFixed(1)}s`}</span>
             </div>
           </div>
 
-          <div className="dock-row secondary-row">
-            <div className="preset-tabs">
-              {MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  data-testid={`mode-${m.id}`}
-                  className={mode === m.id ? "seg-tab active" : "seg-tab"}
-                  onClick={() => setMode(m.id)}
-                >
-                  {m.label}
-                </button>
-              ))}
+          <div className="dock-row controls-row">
+            <div className="control-group">
+              <span className="group-lbl">Mode</span>
+              <div className="preset-tabs">
+                {MODES.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    data-testid={`mode-${m.id}`}
+                    className={mode === m.id ? "seg-tab active" : "seg-tab"}
+                    onClick={() => setMode(m.id)}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="palette-swatches" aria-label="配色">
-              {ATELIER_PALETTES.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  title={item.label}
-                  className={paletteId === item.id ? "swatch active" : "swatch"}
-                  style={{ backgroundColor: item.swatch }}
-                  onClick={() => setPaletteId(item.id)}
-                />
-              ))}
+            <div className="control-group">
+              <span className="group-lbl">Theme</span>
+              <div className="palette-swatches" aria-label="Theme Palette">
+                {ATELIER_PALETTES.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={item.label}
+                    className={paletteId === item.id ? "swatch active" : "swatch"}
+                    style={{ backgroundColor: item.swatch }}
+                    onClick={() => setPaletteId(item.id)}
+                  />
+                ))}
+              </div>
             </div>
 
-            <div className="btn-grid">
-              {BOOKMARKS.map((bm) => (
-                <button
-                  key={bm.id}
-                  type="button"
-                  data-testid={bm.id}
-                  className="mini-chip"
-                  onClick={() => {
-                    setPlaying(false);
-                    setT(bm.t);
-                  }}
-                >
-                  {bm.label}
-                </button>
-              ))}
+            <div className="control-group">
+              <span className="group-lbl">Marks</span>
+              <div className="btn-grid">
+                {BOOKMARKS.map((bm) => (
+                  <button
+                    key={bm.id}
+                    type="button"
+                    data-testid={bm.id}
+                    className="mini-chip"
+                    onClick={() => {
+                      setPlaying(false);
+                      setT(bm.t);
+                    }}
+                  >
+                    {bm.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="dock-cluster">
-              {LAYER_META.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  data-testid={`layer-${l.id}`}
-                  className={layers[l.id] ? "dot-toggle active" : "dot-toggle"}
-                  onClick={() => handleToggleLayer(l.id)}
-                >
-                  <span className="dot" />
-                  {l.label}
-                </button>
-              ))}
-              {[203445, 314, 512].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  data-testid={`seed-${s}`}
-                  className={seed === s ? "mini-chip active" : "mini-chip"}
-                  onClick={() => setSeed(s)}
-                >
-                  {`#${s}`}
-                </button>
-              ))}
+            <div className="control-group">
+              <span className="group-lbl">Layers</span>
+              <div className="dock-cluster">
+                {LAYER_META.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    data-testid={`layer-${l.id}`}
+                    className={layers[l.id] ? "dot-toggle active" : "dot-toggle"}
+                    onClick={() => handleToggleLayer(l.id)}
+                  >
+                    <span className="dot" />
+                    {l.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
+            <div className="control-group">
+              <span className="group-lbl">Seed</span>
+              <div className="dock-cluster">
+                {[203445, 314, 512].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    data-testid={`seed-${s}`}
+                    className={seed === s ? "mini-chip active" : "mini-chip"}
+                    onClick={() => setSeed(s)}
+                  >
+                    {`#${s}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="dock-row inspector-row">
+            <span className="spec-badge">SPEC</span>
             <span className="inspector-inline" data-testid="inspector-text">
               {hotspotText}
             </span>
