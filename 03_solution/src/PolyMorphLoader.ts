@@ -35,69 +35,69 @@ export const MORPH_VERTEX_COUNT = 24;
 export const ATELIER_PALETTES: AtelierPalette[] = [
   {
     id: "tideline",
-    label: "浅湾纸墨",
+    label: "Celadon Travertine",
     swatch: "#0F766E",
-    bgTop: "#F6F3EC",
+    bgTop: "#F4F1EA",
     bgBottom: "#EAE5DA",
     ink: "#132A23",
     muted: "#475569",
     primary: "#0F766E",
-    primaryLight: "#2DD4BF",
-    primaryDark: "#115E59",
-    secondary: "#C2410C",
-    secondaryLight: "#FB923C",
-    tertiary: "#B45309",
-    paper: "#FCFBF8",
+    primaryLight: "#5EEAD4",
+    primaryDark: "#114B44",
+    secondary: "#B4532A",
+    secondaryLight: "#E8A07E",
+    tertiary: "#92704B",
+    paper: "#FCFBF7",
     waveStroke: "#0F766E",
   },
   {
     id: "blueprint",
-    label: "钴蓝制图",
+    label: "Prussian Drafting",
     swatch: "#1D4ED8",
-    bgTop: "#F0F4FB",
-    bgBottom: "#DFE7F6",
+    bgTop: "#F0F3F9",
+    bgBottom: "#E1E7F4",
     ink: "#172554",
     muted: "#475569",
-    primary: "#1D4ED8",
-    primaryLight: "#60A5FA",
-    primaryDark: "#1E3A8A",
-    secondary: "#EA580C",
-    secondaryLight: "#FB923C",
-    tertiary: "#0284C7",
-    paper: "#F8FAFF",
+    primary: "#1E40AF",
+    primaryLight: "#93C5FD",
+    primaryDark: "#172554",
+    secondary: "#C2592B",
+    secondaryLight: "#FDBA74",
+    tertiary: "#0369A1",
+    paper: "#FAFBFD",
     waveStroke: "#1E40AF",
   },
   {
     id: "vellum",
-    label: "陶土羊皮",
+    label: "Ochre Limestone",
     swatch: "#C2410C",
-    bgTop: "#FAF5EB",
-    bgBottom: "#EFE4D0",
-    ink: "#431407",
+    bgTop: "#F8F3E9",
+    bgBottom: "#EDE3D2",
+    ink: "#3F1D11",
     muted: "#57534E",
-    primary: "#C2410C",
-    primaryLight: "#FB923C",
-    primaryDark: "#7C2D12",
+    primary: "#B4532A",
+    primaryLight: "#F5B895",
+    primaryDark: "#6C2B12",
     secondary: "#0F766E",
-    secondaryLight: "#2DD4BF",
-    tertiary: "#D97706",
-    paper: "#FFFDF8",
+    secondaryLight: "#5EEAD4",
+    tertiary: "#A16207",
+    paper: "#FFFDF9",
     waveStroke: "#9A3412",
   },
   {
     id: "nocturne",
-    label: "松墨夜汐",
+    label: "Pine Obsidian",
     swatch: "#132A23",
     bgTop: "#0B191E",
-    bgBottom: "#061014",
+    bgBottom: "#060E12",
     ink: "#E2E8F0",
     muted: "#94A3B8",
     primary: "#2DD4BF",
-    primaryLight: "#5EEAD4",
+    primaryLight: "#99F6E4",
     primaryDark: "#0F766E",
     secondary: "#FB923C",
-    secondaryLight: "#FDBA74",
-    tertiary: "#FBBF24",
+    secondaryLight: "#FED7AA",
+    tertiary: "#EAB308",
     paper: "#12262D",
     waveStroke: "#2DD4BF",
   },
@@ -107,29 +107,29 @@ export const MODES: ModeConfig[] = [
   {
     id: "showcase-grid",
     label: "Showcase",
-    subtitle: "ARCHITECTURAL TRIPTYCH · ORIGAMI + CORONA + 24V POLYMORPH",
-    bg: "#F6F3EC",
+    subtitle: "ARCHITECTURAL KINETIC SUITE · ORIGAMI + CHLADNI + POLYMORPH",
+    bg: "#F4F1EA",
     phaseLabel: (t) => (t < 2.0 ? "Fold Zero" : t < 4.0 ? "Tri-Sync" : t < 6.0 ? "Harmonic" : "Star Lock"),
   },
   {
     id: "origami-cube",
     label: "Origami",
-    subtitle: "HINGED LAMBERTIAN APERTURE · ISOMETRIC FOLDS",
-    bg: "#F3F5F0",
-    phaseLabel: (t) => (t < 2.0 ? "Unfold" : t < 4.0 ? "Lotus Open" : t < 6.0 ? "Crease Lock" : "Cube Close"),
+    subtitle: "8-FOLD LAMBERTIAN ROSETTE · RADIAL CREASE KINEMATICS",
+    bg: "#F3F1EA",
+    phaseLabel: (t) => (t < 2.0 ? "Unfold" : t < 4.0 ? "Lotus Open" : t < 6.0 ? "Crease Lock" : "Closed Crown"),
   },
   {
     id: "pulse-wave",
     label: "Corona",
-    subtitle: "HARMONIC ACOUSTIC WAVEGUIDE · PHASE ENVELOPE",
-    bg: "#EFF6F5",
+    subtitle: "SILK STANDING-WAVE INTERFERENCE · CHLADNI HARMONICS",
+    bg: "#F0F4F3",
     phaseLabel: (t) => (t < 2.0 ? "Strike" : t < 4.0 ? "Resonance" : t < 6.0 ? "Decay" : "Steady Wave"),
   },
   {
     id: "poly-morph",
     label: "PolyMorph",
-    subtitle: "24-VERTEX KINEMATIC MORPH · 3 -> 4 -> 6 -> 8 -> STAR",
-    bg: "#F8F3EC",
+    subtitle: "24-VERTEX KINEMATIC MANIFOLD · ECHO HARMONIC TRACE",
+    bg: "#F6F2EC",
     phaseLabel: (t) => (t < 2.0 ? "Triangle->Square" : t < 4.0 ? "Hex Morph" : t < 6.0 ? "Octa Expand" : "Star Lock"),
   },
 ];
@@ -175,11 +175,12 @@ export function computePolyMorphPoints(
   scale = 1,
   phaseShift = 0,
 ): Array<{ x: number; y: number }> {
-  const u = (clampTime(t) / DURATION_SEC) * 4;
+  const clamped = clampTime(t);
+  const u = (clamped / DURATION_SEC) * 4;
   const seg = Math.min(3, Math.floor(u));
   const frac = u - seg;
   const ease = frac * frac * frac * (frac * (frac * 6 - 15) + 10);
-  const spin = (t / DURATION_SEC) * Math.PI * 0.5 + seededPhase(seed, 1) * 0.4 + phaseShift;
+  const spin = (clamped / DURATION_SEC) * Math.PI * 0.5 + seededPhase(seed, 1) * 0.4 + phaseShift;
 
   const shapeRadiusAt = (shapeIdx: number, theta: number): number => {
     if (shapeIdx === 0) return regularPolygonRadius(theta, 3, radius * 1.02);
@@ -251,21 +252,6 @@ function dot3(a: Vec3, b: Vec3): number {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
-// Rotate point p around directed hinge segment a -> b by angle theta (Rodrigues rotation)
-function rotateAroundEdge(p: Vec3, a: Vec3, b: Vec3, theta: number): Vec3 {
-  const k = norm3(sub3(b, a));
-  const v = sub3(p, a);
-  const cos = Math.cos(theta);
-  const sin = Math.sin(theta);
-  const kCrossV = cross3(k, v);
-  const kDotV = dot3(k, v);
-  return [
-    a[0] + v[0] * cos + kCrossV[0] * sin + k[0] * kDotV * (1 - cos),
-    a[1] + v[1] * cos + kCrossV[1] * sin + k[1] * kDotV * (1 - cos),
-    a[2] + v[2] * cos + kCrossV[2] * sin + k[2] * kDotV * (1 - cos),
-  ];
-}
-
 export function computeOrigamiCubeFacets(
   cx: number,
   cy: number,
@@ -274,14 +260,12 @@ export function computeOrigamiCubeFacets(
   seed: number,
   palette: AtelierPalette = ATELIER_PALETTES[0],
 ): OrigamiFacet[] {
+  // Architectural 8-fold sculptural polyhedral crown: 16 triangular mountain-valley facets
+  // around an illuminated octahedron core, folded cleanly with edge-less tonal lighting.
   const phase = (clampTime(t) / DURATION_SEC) * Math.PI * 2 + seededPhase(seed, 2) * 0.35;
-  const yaw = 0.62 + phase * 0.5;
-  const pitch = 0.54 + 0.09 * Math.sin(phase * 2);
-  const floatY = Math.sin(phase * 2) * 5;
-
-  // Smooth architectural iris aperture: 0.04 rad (flush X-miter lid) -> 2.72 rad (156 deg open folded lotus collar)
-  const openFrac = 0.5 - 0.5 * Math.cos(phase * 2);
-  const hingeAngle = 0.04 + openFrac * 2.68;
+  const yaw = 0.35 + phase * 0.55;
+  const pitch = 0.62 + 0.14 * Math.sin(phase);
+  const bloom = 0.5 - 0.5 * Math.cos(phase * 2); // 0 = closed gem, 1 = wide rosette
 
   const rotView = (v: Vec3): Vec3 => {
     const x1 = v[0] * Math.cos(yaw) + v[2] * Math.sin(yaw);
@@ -295,101 +279,66 @@ export function computeOrigamiCubeFacets(
     const r = rotView(v);
     return {
       x: Number((cx + r[0] * size).toFixed(2)),
-      y: Number((cy + floatY + r[1] * size).toFixed(2)),
+      y: Number((cy + r[1] * size).toFixed(2)),
       z: r[2],
     };
   };
 
-  // Directional key light for crisp paper crease shading
-  const lightDir = norm3([-0.42, 0.72, 0.56]);
-  const shadeFill = (baseLight: string, baseDark: string, normalView: Vec3): string => {
-    const ndl = Math.max(0, Math.min(1, dot3(normalView, lightDir) * 0.55 + 0.45));
-    return mixHex(baseDark, baseLight, ndl);
+  const keyLight = norm3([-0.48, 0.76, 0.44]);
+  const shadeFill = (lightCol: string, darkCol: string, n: Vec3): { fill: string; edge: string } => {
+    const ndl = Math.max(0, Math.min(1, dot3(n, keyLight) * 0.52 + 0.48));
+    const fill = mixHex(darkCol, lightCol, ndl);
+    const edge = mixHex(darkCol, "#FFFFFF", Math.min(0.7, ndl * 0.55 + 0.18));
+    return { fill, edge };
   };
 
-  const h = 0.34;
-  const cubeFaces: Array<{
-    id: string;
-    normal: Vec3;
-    verts: Vec3[];
-    light: string;
-    dark: string;
-  }> = [
-    { id: "origami-bottom", normal: [0, -1, 0], verts: [[-h, -h, h], [h, -h, h], [h, -h, -h], [-h, -h, -h]], light: palette.bgBottom, dark: palette.ink },
-    { id: "origami-front", normal: [0, 0, 1], verts: [[-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h]], light: palette.primaryLight, dark: palette.primaryDark },
-    { id: "origami-back", normal: [0, 0, -1], verts: [[h, -h, -h], [-h, -h, -h], [-h, h, -h], [h, h, -h]], light: palette.primaryLight, dark: palette.primaryDark },
-    { id: "origami-right", normal: [1, 0, 0], verts: [[h, -h, h], [h, -h, -h], [h, h, -h], [h, h, h]], light: palette.primary, dark: palette.ink },
-    { id: "origami-left", normal: [-1, 0, 0], verts: [[-h, -h, -h], [-h, -h, h], [-h, h, h], [-h, h, -h]], light: palette.primary, dark: palette.ink },
-  ];
-
   const out: OrigamiFacet[] = [];
-  for (const f of cubeFaces) {
-    const rn = rotView(f.normal);
-    if (rn[2] <= 0.01) continue;
-    const pts = f.verts.map(proj);
-    out.push({
-      id: f.id,
-      points: pts.map((p) => `${p.x},${p.y}`).join(" "),
-      fill: shadeFill(f.light, f.dark, norm3([rn[0], -rn[1], rn[2]])),
-      stroke: palette.ink,
-      opacity: 0.97,
-      depth: pts.reduce((acc, p) => acc + p.z, 0) / pts.length,
-    });
-  }
+  const N = 8;
+  const rInner = 0.16 + bloom * 0.1;
+  const rMid = 0.42 + bloom * 0.18;
+  const rOuter = 0.34 + bloom * 0.28;
+  const yCenter = 0.08 - bloom * 0.1;
+  const yCrease = 0.22 - bloom * 0.08;
+  const yRim = -0.14 + bloom * 0.18;
+  const yBase = -0.34 + bloom * 0.04;
 
-  // Sunken origami inner inverted pyramid cavity (depth behind hinged lid petals)
-  const cavityApex: Vec3 = [0, h * 0.24, 0];
-  const cavityEdges: Array<{ id: string; a: Vec3; b: Vec3; warm: boolean }> = [
-    { id: "cavity-n", a: [-h, h, -h], b: [h, h, -h], warm: false },
-    { id: "cavity-e", a: [h, h, -h], b: [h, h, h], warm: true },
-    { id: "cavity-s", a: [h, h, h], b: [-h, h, h], warm: false },
-    { id: "cavity-w", a: [-h, h, h], b: [-h, h, -h], warm: true },
-  ];
-  for (const ce of cavityEdges) {
-    const vA = rotView(ce.a);
-    const vB = rotView(ce.b);
-    const vC = rotView(cavityApex);
+  const pushTri = (id: string, a3: Vec3, b3: Vec3, c3: Vec3, lightC: string, darkC: string, depthBias = 0) => {
+    const vA = rotView(a3);
+    const vB = rotView(b3);
+    const vC = rotView(c3);
     const nView = norm3(cross3(sub3(vB, vA), sub3(vC, vA)));
-    const shadingN: Vec3 = nView[2] >= 0 ? [nView[0], -nView[1], nView[2]] : [-nView[0], nView[1], -nView[2]];
-    const pts = [proj(ce.a), proj(ce.b), proj(cavityApex)];
+    const shadeN: Vec3 = nView[2] >= 0 ? [nView[0], -nView[1], nView[2]] : [-nView[0], nView[1], -nView[2]];
+    const { fill, edge } = shadeFill(lightC, darkC, shadeN);
+    const pts = [proj(a3), proj(b3), proj(c3)];
     out.push({
-      id: ce.id,
+      id,
       points: pts.map((p) => `${p.x},${p.y}`).join(" "),
-      fill: ce.warm ? shadeFill(palette.primaryDark, palette.ink, shadingN) : shadeFill(palette.primary, palette.primaryDark, shadingN),
-      stroke: palette.ink,
-      opacity: 0.94,
-      depth: pts.reduce((acc, p) => acc + p.z, 0) / pts.length - 0.04,
+      fill,
+      stroke: edge,
+      opacity: 0.96,
+      depth: (pts[0].z + pts[1].z + pts[2].z) / 3 + depthBias,
     });
-  }
+  };
 
-  // Four hinged triangular origami aperture petals resting at a refined low cantilever
-  const flapEdges: Array<{ id: string; a: Vec3; b: Vec3; apexLocal: Vec3; sign: number; warm: boolean }> = [
-    { id: "origami-wing-a", a: [-h, h, -h], b: [h, h, -h], apexLocal: [0, h, 0], sign: -1, warm: true },
-    { id: "origami-wing-b", a: [h, h, -h], b: [h, h, h], apexLocal: [0, h, 0], sign: -1, warm: false },
-    { id: "origami-wing-c", a: [h, h, h], b: [-h, h, h], apexLocal: [0, h, 0], sign: -1, warm: true },
-    { id: "origami-wing-d", a: [-h, h, h], b: [-h, h, -h], apexLocal: [0, h, 0], sign: -1, warm: false },
-  ];
+  for (let i = 0; i < N; i += 1) {
+    const a0 = (i / N) * Math.PI * 2;
+    const aHalf = ((i + 0.5) / N) * Math.PI * 2;
+    const a1 = ((i + 1) / N) * Math.PI * 2;
 
-  for (const fl of flapEdges) {
-    const apex3 = rotateAroundEdge(fl.apexLocal, fl.a, fl.b, fl.sign * hingeAngle);
-    const vA = rotView(fl.a);
-    const vB = rotView(fl.b);
-    const vC = rotView(apex3);
-    const nView = norm3(cross3(sub3(vB, vA), sub3(vC, vA)));
-    const facingOut = nView[2] >= 0;
-    const shadingN: Vec3 = facingOut ? [nView[0], -nView[1], nView[2]] : [-nView[0], nView[1], -nView[2]];
+    const pInner0: Vec3 = [Math.cos(a0) * rInner, yCenter, Math.sin(a0) * rInner];
+    const pInner1: Vec3 = [Math.cos(a1) * rInner, yCenter, Math.sin(a1) * rInner];
+    const pRidge: Vec3 = [Math.cos(aHalf) * rMid, yCrease, Math.sin(aHalf) * rMid];
+    const pTip: Vec3 = [Math.cos(aHalf) * rOuter, yRim, Math.sin(aHalf) * rOuter];
+    const pKeel: Vec3 = [Math.cos(a0) * (rOuter * 0.62), yBase, Math.sin(a0) * (rOuter * 0.62)];
+    const apex: Vec3 = [0, -0.02 + bloom * 0.08, 0];
 
-    const pts = [proj(fl.a), proj(fl.b), proj(apex3)];
-    out.push({
-      id: fl.id,
-      points: pts.map((p) => `${p.x},${p.y}`).join(" "),
-      fill: fl.warm
-        ? shadeFill(palette.paper, palette.primaryLight, shadingN)
-        : shadeFill(palette.secondaryLight, palette.secondary, shadingN),
-      stroke: palette.ink,
-      opacity: facingOut ? 0.96 : 0.9,
-      depth: pts.reduce((acc, p) => acc + p.z, 0) / pts.length + 0.03,
-    });
+    // Inner faceted rosette core + watertight ridge valley + dual mountain cheeks + closed outer skirt
+    pushTri(`origami-core-${i}`, apex, pInner0, pInner1, palette.secondaryLight, palette.secondary, 0.02);
+    pushTri(`origami-valley-${i}`, pInner0, pInner1, pRidge, palette.paper, palette.primary, 0.005);
+    pushTri(`origami-left-${i}`, pInner0, pRidge, pTip, palette.paper, palette.primaryLight, 0.01);
+    pushTri(`origami-right-${i}`, pInner1, pTip, pRidge, palette.primaryLight, palette.primary, 0.01);
+    pushTri(`origami-base-${i}`, pInner0, pTip, pKeel, palette.primary, palette.primaryDark, -0.02);
+    pushTri(`origami-skirt-${i}`, pInner1, pKeel, pTip, palette.primaryDark, palette.ink, -0.025);
   }
 
   return out.sort((a, b) => a.depth - b.depth);

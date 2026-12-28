@@ -8,9 +8,10 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #F6F3EC;
+  background-color: #F4F1EA;
   color: #132A23;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
@@ -26,49 +27,52 @@ body {
 }
 
 .hdr {
-  height: 46px;
+  height: 44px;
   background-color: #132A23;
   color: #F8FAFC;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 0 22px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   flex-shrink: 0;
 }
 
 .hdr-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 
 .brand-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
 }
 
 .brand-title {
-  font-size: 0.94rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: #F8FAFC;
 }
 
+.brand-sep {
+  color: rgba(255, 255, 255, 0.2);
+  font-size: 0.8rem;
+}
+
 .brand-tag {
-  font-size: 0.64rem;
-  letter-spacing: 0.16em;
+  font-size: 0.72rem;
   color: #CBD5E1;
-  font-family: monospace;
+  letter-spacing: 0.04em;
 }
 
 .hdr-hud {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  font-family: monospace;
+  gap: 18px;
   font-variant-numeric: tabular-nums;
   font-size: 0.74rem;
   color: #E2E8F0;
@@ -77,22 +81,23 @@ body {
 .hdr-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .ghost-btn {
-  background: rgba(255, 255, 255, 0.08);
+  background: transparent;
   color: #F8FAFC;
   border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 7px;
-  padding: 5px 12px;
-  font-size: 0.73rem;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.72rem;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .ghost-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .studio-main {
@@ -107,24 +112,24 @@ body {
   position: relative;
   flex: 1;
   min-height: 0;
-  border-top: 2px solid #0F766E;
+  border-top: 1px solid #0F766E;
   overflow: hidden;
   display: flex;
 }
 
 .zen-exit {
   position: fixed;
-  top: 16px;
-  right: 18px;
+  top: 18px;
+  right: 20px;
   z-index: 20;
-  background: rgba(19, 42, 35, 0.8);
+  background: rgba(19, 42, 35, 0.78);
   color: #F8FAFC;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
   padding: 6px 14px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   cursor: pointer;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
 }
 
 .stage-wrap {
@@ -150,56 +155,86 @@ body {
 .studio-dock {
   background: #FAF8F3;
   color: #132A23;
-  border-top: 1px solid rgba(19, 42, 35, 0.14);
-  padding: 9px 22px 10px;
+  border-top: 1px solid rgba(19, 42, 35, 0.1);
+  padding: 8px 24px 9px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
-.dock-row {
+.dock-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
+  gap: 10px 18px;
 }
 
-.controls-row {
-  padding-top: 7px;
-  border-top: 1px solid rgba(19, 42, 35, 0.09);
-}
-
-.inspector-row {
+.sub-bar {
   padding-top: 6px;
-  border-top: 1px solid rgba(19, 42, 35, 0.07);
+  border-top: 1px solid rgba(19, 42, 35, 0.06);
+}
+
+.spec-bar {
+  padding-top: 5px;
+  border-top: 1px solid rgba(19, 42, 35, 0.05);
   justify-content: flex-start;
   gap: 10px;
 }
 
-.control-group {
+.transport-cluster,
+.rail-group {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
-.group-lbl {
-  font-size: 0.64rem;
-  letter-spacing: 0.12em;
+.rail-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(19, 42, 35, 0.12);
+}
+
+.rail-lbl {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #475569;
-  font-family: monospace;
+  color: #64748B;
+  font-weight: 500;
 }
 
-.dock-cluster,
-.btn-grid,
-.preset-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
+.primary-pill {
+  background: rgba(15, 118, 110, 0.12);
+  color: #0F766E;
+  border: 1px solid rgba(15, 118, 110, 0.42);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-pill:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.text-btn {
+  background: transparent;
+  color: #475569;
+  border: none;
+  padding: 4px 6px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.text-btn:hover,
+.text-btn.active {
+  color: #132A23;
+  font-weight: 600;
 }
 
 .timeline-track {
@@ -208,60 +243,67 @@ body {
   gap: 10px;
   flex: 1;
   min-width: 240px;
-  max-width: 560px;
+  max-width: 520px;
 }
 
 .time-readout {
-  font-family: monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 0.72rem;
-  color: #334155;
-}
-
-.scrubber {
-  flex: 1;
-  accent-color: #0F766E;
-  height: 4px;
-  cursor: pointer;
-}
-
-.play-circle {
-  background: #0F766E;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 999px;
-  padding: 5px 15px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.play-circle:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.tool-btn,
-.mini-chip,
-.seg-tab,
-.dot-toggle {
-  background: #FFFFFF;
-  color: #1E293B;
-  border: 1px solid rgba(19, 42, 35, 0.16);
-  border-radius: 6px;
-  padding: 4px 9px;
   font-size: 0.71rem;
-  font-family: monospace;
+  color: #475569;
+}
+
+.hairline-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 2px;
+  background: rgba(19, 42, 35, 0.15);
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.hairline-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #0F766E;
+  border: 1.5px solid #FFFFFF;
+  cursor: pointer;
+}
+
+.seg-rail {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(19, 42, 35, 0.045);
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.seg-item {
+  background: transparent;
+  color: #475569;
+  border: none;
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-size: 0.7rem;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
 
-.seg-tab.active,
-.mini-chip.active,
-.tool-btn.active {
-  background: #0F766E;
-  border-color: #0F766E;
-  color: #FFFFFF;
+.seg-item:hover {
+  color: #132A23;
+}
+
+.seg-item.active {
+  background: #FFFFFF;
+  color: #132A23;
+  box-shadow: 0 1px 2px rgba(19, 42, 35, 0.08);
 }
 
 .palette-swatches {
@@ -271,51 +313,30 @@ body {
 }
 
 .swatch {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   border-radius: 999px;
-  border: 2px solid rgba(19, 42, 35, 0.25);
+  border: 1.5px solid rgba(19, 42, 35, 0.25);
   cursor: pointer;
   padding: 0;
 }
 
 .swatch.active {
   border-color: #132A23;
-  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.45);
+  transform: scale(1.15);
 }
 
-.dot-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.dot-toggle .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: #94A3B8;
-}
-
-.dot-toggle.active .dot {
-  background: #0F766E;
-}
-
-.spec-badge {
-  font-size: 0.64rem;
-  font-family: monospace;
-  letter-spacing: 0.14em;
+.spec-lbl {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
   color: #0F766E;
-  border: 1px solid rgba(15, 118, 110, 0.4);
-  border-radius: 4px;
-  padding: 2px 6px;
+  font-weight: 600;
   flex-shrink: 0;
 }
 
 .inspector-inline {
   font-size: 0.72rem;
-  color: #334155;
-  font-family: monospace;
+  color: #475569;
   line-height: 1.4;
 }
 
@@ -337,10 +358,14 @@ body {
     font-size: 0.7rem;
   }
 
+  .rail-divider {
+    display: none;
+  }
+
   .stage-card {
     flex: none;
     aspect-ratio: 1200 / 760;
-    min-height: 290px;
+    min-height: 300px;
   }
 
   .stage-wrap {

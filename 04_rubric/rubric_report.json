@@ -58,7 +58,7 @@
     {
       "id": "V-12",
       "status": "PASS",
-      "detail": "hdr=14.51:1, body=13.7:1"
+      "detail": "hdr=14.51:1, body=13.46:1"
     },
     {
       "id": "V-10",
@@ -73,7 +73,7 @@
     {
       "id": "Q-05",
       "status": "PASS",
-      "detail": "reflowDelta=0.00, clickMs=29"
+      "detail": "reflowDelta=0.00, clickMs=30"
     },
     {
       "id": "F-13",
@@ -118,12 +118,12 @@
     {
       "id": "F-06",
       "status": "PASS",
-      "detail": "hs1=Origami Cube + Acoustic Corona · 等轴铰接折纸与谐波波导，固定 viewBox 纯合成属性零回流"
+      "detail": "hs1=Origami Cube + Acoustic Corona · 8-fold 棱镜光影折纸与 Chladni 谐波干涉场（零布局回流）"
     },
     {
       "id": "F-07",
       "status": "PASS",
-      "detail": "hs2=Polygon Morph · 恒定 24 顶点周向重采样插值（Triangle -> Square -> Hex -> Octa -> Star）"
+      "detail": "hs2=Polygon Morph · 恒定 24 顶点残影重采样形变（Triangle -> Square -> Hex -> Octa -> Star）"
     },
     {
       "id": "F-08",
@@ -158,7 +158,7 @@
     {
       "id": "Q-07",
       "status": "PASS",
-      "detail": "bytes=24733, exact=true"
+      "detail": "bytes=35552, exact=true"
     },
     {
       "id": "V-06",
