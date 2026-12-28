@@ -112,16 +112,16 @@ export const MODES: ModeConfig[] = [
   {
     id: "showcase-grid",
     label: "Showcase",
-    subtitle: "ARCHITECTURAL KINETIC SUITE · PLEATED IRIS + MOIRÉ + HYPERBOLIC RIBBONS",
+    subtitle: "ARCHITECTURAL KINETIC SUITE · GEODESIC FOLD + MOIRÉ + HYPERBOLIC RIBBONS",
     bg: "#F1EEE6",
     phaseLabel: (t) => (t < 2.0 ? "Fold Zero" : t < 4.0 ? "Tri-Sync" : t < 6.0 ? "Harmonic" : "Star Lock"),
   },
   {
     id: "origami-cube",
     label: "Origami",
-    subtitle: "24-PLEAT FOLD · HOLLOW APERTURE",
+    subtitle: "48-FACET GEODESIC FOLD · WATERTIGHT CRYSTAL",
     bg: "#F1EEE6",
-    phaseLabel: (t) => (t < 2.0 ? "Unfold" : t < 4.0 ? "Iris Twist" : t < 6.0 ? "Crease Lock" : "Closed Fold"),
+    phaseLabel: (t) => (t < 2.0 ? "Fold Zero" : t < 4.0 ? "Star Extrude" : t < 6.0 ? "Crease Lock" : "Closed Fold"),
   },
   {
     id: "pulse-wave",
@@ -265,12 +265,12 @@ export function computeOrigamiCubeFacets(
   seed: number,
   palette: AtelierPalette = ATELIER_PALETTES[0],
 ): OrigamiFacet[] {
-  // Architectural 12-Leaf Hollow Folded Origami Aperture (24 alternating mountain/valley pleats
-  // around a recessed luminous center oculus — crisp folded paper craft with balanced midtones).
+  // Watertight 48-Facet Geodesic Origami Polyhedron: subdivides the 8 faces of an octahedron
+  // cleanly across shared edge midpoints and breathing face peaks — zero gaps or hollow apertures.
   const phase = (clampTime(t) / DURATION_SEC) * Math.PI * 2 + seededPhase(seed, 2) * 0.35;
-  const yaw = phase * 0.5;
-  const pitch = 0.52 + 0.1 * Math.sin(phase * 2);
-  const irisFrac = 0.5 - 0.5 * Math.cos(phase * 2);
+  const yaw = phase * 0.65 + 0.45;
+  const pitch = 0.56 + 0.14 * Math.sin(phase * 2);
+  const fold = 0.5 - 0.5 * Math.cos(phase * 2);
 
   const rotView = (v: Vec3): Vec3 => {
     const x1 = v[0] * Math.cos(yaw) + v[2] * Math.sin(yaw);
@@ -289,23 +289,40 @@ export function computeOrigamiCubeFacets(
     };
   };
 
-  const keyLight = norm3([-0.48, 0.78, 0.4]);
+  const keyLight = norm3([-0.5, 0.72, 0.48]);
   const shadeFill = (lightCol: string, darkCol: string, n: Vec3): { fill: string; edge: string } => {
-    const ndl = Math.max(0, Math.min(1, dot3(n, keyLight) * 0.52 + 0.48));
+    const ndl = Math.max(0, Math.min(1, dot3(n, keyLight) * 0.54 + 0.46));
     const fill = mixHex(darkCol, lightCol, ndl);
-    const edge = mixHex(fill, palette.stoneHighlight, 0.42);
+    const edge = mixHex(fill, palette.ink, 0.24);
     return { fill, edge };
   };
 
-  const N = 12;
-  const rHole = 0.14 + irisFrac * 0.11;
-  const rCrease = 0.32 + irisFrac * 0.08;
-  const rOuter = 0.52 - irisFrac * 0.04;
-  const zMountain = 0.11 + irisFrac * 0.06;
-  const zValley = -0.07 - irisFrac * 0.05;
+  const rCorner = 0.46 - fold * 0.04;
+  const rEdge = 0.48 - fold * 0.12;
+  const rPeak = 0.38 + fold * 0.18;
+
+  const scale3 = (u: Vec3, s: number): Vec3 => [u[0] * s, u[1] * s, u[2] * s];
+  const midUnit = (a: Vec3, b: Vec3): Vec3 => norm3([(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, (a[2] + b[2]) * 0.5]);
+
+  const top: Vec3 = [0, 1, 0];
+  const bot: Vec3 = [0, -1, 0];
+  const eq: Vec3[] = [
+    [1, 0, 0],
+    [0, 0, 1],
+    [-1, 0, 0],
+    [0, 0, -1],
+  ];
+
+  const baseFaces: Array<[Vec3, Vec3, Vec3]> = [];
+  for (let i = 0; i < 4; i += 1) {
+    const a = eq[i];
+    const b = eq[(i + 1) % 4];
+    baseFaces.push([top, b, a]);
+    baseFaces.push([bot, a, b]);
+  }
 
   const out: OrigamiFacet[] = [];
-  const pushTri = (id: string, a3: Vec3, b3: Vec3, c3: Vec3, lightC: string, darkC: string, bias = 0) => {
+  const pushTri = (id: string, a3: Vec3, b3: Vec3, c3: Vec3, lightC: string, darkC: string) => {
     const vA = rotView(a3);
     const vB = rotView(b3);
     const vC = rotView(c3);
@@ -318,33 +335,34 @@ export function computeOrigamiCubeFacets(
       points: pts.map((p) => `${p.x},${p.y}`).join(" "),
       fill,
       stroke: edge,
-      opacity: 0.96,
-      depth: (pts[0].z + pts[1].z + pts[2].z) / 3 + bias,
+      opacity: 1,
+      depth: (pts[0].z + pts[1].z + pts[2].z) / 3,
     });
   };
 
-  for (let i = 0; i < N; i += 1) {
-    const a0 = (i / N) * Math.PI * 2;
-    const aMid = ((i + 0.5) / N) * Math.PI * 2;
-    const a1 = ((i + 1) / N) * Math.PI * 2;
-    const twistAngle = 0.18 + irisFrac * 0.22;
+  baseFaces.forEach(([uA, uB, uC], fIdx) => {
+    const vA = scale3(uA, rCorner);
+    const vB = scale3(uB, rCorner);
+    const vC = scale3(uC, rCorner);
+    const mAB = scale3(midUnit(uA, uB), rEdge);
+    const mBC = scale3(midUnit(uB, uC), rEdge);
+    const mCA = scale3(midUnit(uC, uA), rEdge);
+    const pCenter = scale3(norm3([(uA[0] + uB[0] + uC[0]) / 3, (uA[1] + uB[1] + uC[1]) / 3, (uA[2] + uB[2] + uC[2]) / 3]), rPeak);
 
-    const inner0: Vec3 = [Math.cos(a0) * rHole, 0.02, Math.sin(a0) * rHole];
-    const inner1: Vec3 = [Math.cos(a1) * rHole, 0.02, Math.sin(a1) * rHole];
-    const ridge: Vec3 = [Math.cos(a0 + twistAngle) * rCrease, zMountain, Math.sin(a0 + twistAngle) * rCrease];
-    const valley: Vec3 = [Math.cos(aMid + twistAngle) * (rCrease * 0.92), zValley, Math.sin(aMid + twistAngle) * (rCrease * 0.92)];
-    const tipOuter: Vec3 = [Math.cos(aMid + twistAngle * 1.15) * rOuter, 0.0, Math.sin(aMid + twistAngle * 1.15) * rOuter];
+    const accentBay = fIdx % 4 === 1;
+    const evenWing = fIdx % 2 === 0;
+    const ridgeLight = accentBay ? palette.secondaryLight : evenWing ? palette.stoneHighlight : palette.primaryLight;
+    const ridgeDark = accentBay ? palette.secondary : evenWing ? palette.primary : palette.primaryDark;
+    const valleyLight = evenWing ? palette.primaryLight : palette.stoneHighlight;
+    const valleyDark = palette.primaryDark;
 
-    const accentBay = i % 3 === 0;
-    const lightM = accentBay ? palette.secondaryLight : palette.stoneHighlight;
-    const darkM = accentBay ? palette.secondary : palette.primaryLight;
-
-    // 4 crisp interlocking paper pleats per leaf around hollow aperture
-    pushTri(`pleat-a-${i}`, inner0, ridge, valley, lightM, darkM, 0.01);
-    pushTri(`pleat-b-${i}`, ridge, tipOuter, valley, palette.stoneHighlight, palette.primary, 0.015);
-    pushTri(`pleat-c-${i}`, inner0, valley, inner1, palette.primaryLight, palette.primaryDark, -0.01);
-    pushTri(`pleat-d-${i}`, inner1, valley, tipOuter, palette.primary, palette.primaryDark, 0.0);
-  }
+    pushTri(`geo-${fIdx}-0`, vA, mAB, pCenter, ridgeLight, ridgeDark);
+    pushTri(`geo-${fIdx}-1`, mAB, vB, pCenter, valleyLight, valleyDark);
+    pushTri(`geo-${fIdx}-2`, vB, mBC, pCenter, ridgeLight, ridgeDark);
+    pushTri(`geo-${fIdx}-3`, mBC, vC, pCenter, valleyLight, valleyDark);
+    pushTri(`geo-${fIdx}-4`, vC, mCA, pCenter, ridgeLight, ridgeDark);
+    pushTri(`geo-${fIdx}-5`, mCA, vA, pCenter, valleyLight, valleyDark);
+  });
 
   return out.sort((a, b) => a.depth - b.depth);
 }

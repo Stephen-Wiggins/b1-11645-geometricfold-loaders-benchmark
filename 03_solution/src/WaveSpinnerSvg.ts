@@ -41,7 +41,6 @@ export interface GeometricFoldSnapshot {
   waveRings: Array<{ cx: number; cy: number; r: number; dashArray: number; dashOffset: number; opacity: number }>;
   polyCenter: { cx: number; cy: number; r: number };
   polyPointsAttr: string;
-  polyShells: Array<{ points: string; opacity: number; width: number; color: string; fillOpacity: number }>;
   polyRibbons: CurvedRibbon[];
   polyPoints: Array<{ x: number; y: number }>;
   bays: Array<{ title: string; subtitle: string; x: number; y: number; cx: number; cy: number; r: number }>;
@@ -118,13 +117,13 @@ export function buildGeometricSnapshot(
   const effectiveT = reducedMotion ? 0 : t;
 
   const bays = [
-    { title: "01 · PLEATED IRIS", subtitle: "24-Pleat Fold", x: 152, y: 446, cx: 152, cy: 282, r: 108 },
+    { title: "01 · GEODESIC FOLD", subtitle: "48-Facet Origami", x: 152, y: 446, cx: 152, cy: 282, r: 108 },
     { title: "02 · MOIRÉ IRIS", subtitle: "Silk Interference", x: 420, y: 446, cx: 420, cy: 282, r: 108 },
-    { title: "03 · RIBBON MORPH", subtitle: "24V Cardioid Mesh", x: 688, y: 446, cx: 688, cy: 282, r: 108 },
+    { title: "03 · RIBBON MORPH", subtitle: "24V Bezier Cardioid", x: 688, y: 446, cx: 688, cy: 282, r: 108 },
   ];
 
   const isGrid = mode === "showcase-grid";
-  const origamiCenter = isGrid ? { cx: 152, cy: 280, size: 196 } : { cx: 420, cy: 284, size: 345 };
+  const origamiCenter = isGrid ? { cx: 152, cy: 280, size: 192 } : { cx: 420, cy: 284, size: 332 };
   const waveCenter = isGrid ? { cx: 420, cy: 282, r: 102 } : { cx: 420, cy: 284, r: 178 };
   const polyCenter = isGrid ? { cx: 688, cy: 282, r: 98 } : { cx: 420, cy: 284, r: 172 };
 
@@ -132,41 +131,50 @@ export function buildGeometricSnapshot(
   const wave = buildWaveSpinner(waveCenter.cx, waveCenter.cy, waveCenter.r, effectiveT, seed, palette);
   const polyPoints = computePolyMorphPoints(polyCenter.cx, polyCenter.cy, polyCenter.r, effectiveT, seed, 1, 0);
 
-  // 4 graduated nested phase shells inside main perimeter (creating architectural contour depth)
-  const shellConfigs = [
-    { scale: 0.78, shift: 0.14, color: palette.primary, op: 0.44, fillOp: 0.06, width: 1.0 },
-    { scale: 0.58, shift: 0.28, color: palette.secondary, op: 0.52, fillOp: 0.08, width: 1.1 },
-    { scale: 0.38, shift: -0.22, color: palette.primary, op: 0.58, fillOp: 0.1, width: 1.0 },
-    { scale: 0.2, shift: 0.42, color: palette.secondary, op: 0.65, fillOp: 0.16, width: 1.0 },
-  ];
-  const polyShells = shellConfigs.map((cfg) => ({
-    points: computePolyMorphPoints(polyCenter.cx, polyCenter.cy, polyCenter.r, effectiveT, seed, cfg.scale, cfg.shift)
-      .map((p) => `${p.x},${p.y}`)
-      .join(" "),
-    opacity: cfg.op,
-    fillOpacity: cfg.fillOp,
-    width: cfg.width,
-    color: cfg.color,
-  }));
-
-  // Sculptural sweeping tangential Bezier harmonic spirals weaving across perimeter vertices
+  // Pure sweeping curved Bezier harmonic ribbons weaving across all 24 vertices (zero nested polygon boxes)
   const polyRibbons: CurvedRibbon[] = [];
-  const swirl = 0.28 + 0.14 * Math.sin((effectiveT / DURATION_SEC) * Math.PI * 2);
-  for (let i = 0; i < polyPoints.length; i += 1) {
-    const pA = polyPoints[i];
-    const pB = polyPoints[(i + 7) % polyPoints.length];
+  const nPts = polyPoints.length;
+  const phaseWave = (effectiveT / DURATION_SEC) * Math.PI * 2;
+  const swirlA = 0.34 + 0.14 * Math.sin(phaseWave);
+  const swirlB = -0.28 - 0.12 * Math.cos(phaseWave);
+
+  const pushArc = (pA: { x: number; y: number }, pB: { x: number; y: number }, pull: number, swirl: number, color: string, opacity: number, width: number) => {
     const mx = (pA.x + pB.x) * 0.5;
     const my = (pA.y + pB.y) * 0.5;
     const dx = pB.x - pA.x;
     const dy = pB.y - pA.y;
-    const cxCtrl = (mx * 0.72 + polyCenter.cx * 0.28) - dy * swirl;
-    const cyCtrl = (my * 0.72 + polyCenter.cy * 0.28) + dx * swirl;
+    const cxCtrl = mx * (1 - pull) + polyCenter.cx * pull - dy * swirl;
+    const cyCtrl = my * (1 - pull) + polyCenter.cy * pull + dx * swirl;
     polyRibbons.push({
       d: `M ${pA.x} ${pA.y} Q ${cxCtrl.toFixed(2)} ${cyCtrl.toFixed(2)} ${pB.x} ${pB.y}`,
-      color: i % 2 === 0 ? palette.primary : palette.secondary,
-      opacity: i % 2 === 0 ? 0.34 : 0.26,
-      width: 0.9,
+      color,
+      opacity,
+      width,
     });
+  };
+
+  for (let i = 0; i < nPts; i += 1) {
+    // Stride-5 clockwise lotus curve weave
+    pushArc(polyPoints[i], polyPoints[(i + 5) % nPts], 0.32, swirlA, i % 2 === 0 ? palette.primary : palette.secondary, 0.54, 1.2);
+    // Stride-9 counter-sweeping hyperbolic cardioid ribs
+    pushArc(polyPoints[i], polyPoints[(i + 9) % nPts], 0.45, swirlB, i % 3 === 0 ? palette.secondary : palette.primaryDark, 0.46, 1.05);
+    // Stride-11 deep S-curved sculptural spline every 2nd vertex
+    if (i % 2 === 0) {
+      const pA = polyPoints[i];
+      const pB = polyPoints[(i + 11) % nPts];
+      const dx = pB.x - pA.x;
+      const dy = pB.y - pA.y;
+      const c1x = polyCenter.cx + (pA.x - polyCenter.cx) * 0.42 - dy * 0.26;
+      const c1y = polyCenter.cy + (pA.y - polyCenter.cy) * 0.42 + dx * 0.26;
+      const c2x = polyCenter.cx + (pB.x - polyCenter.cx) * 0.42 + dy * 0.26;
+      const c2y = polyCenter.cy + (pB.y - polyCenter.cy) * 0.42 - dx * 0.26;
+      polyRibbons.push({
+        d: `M ${pA.x} ${pA.y} C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${pB.x} ${pB.y}`,
+        color: palette.tertiary,
+        opacity: 0.42,
+        width: 0.95,
+      });
+    }
   }
 
   return {
@@ -187,7 +195,6 @@ export function buildGeometricSnapshot(
     waveRings: wave.rings,
     polyCenter,
     polyPointsAttr: polyPoints.map((p) => `${p.x},${p.y}`).join(" "),
-    polyShells,
     polyRibbons,
     polyPoints,
     bays,
@@ -253,14 +260,10 @@ export function serializeGeometricSvg(
           (rb) =>
             `    <path d="${rb.d}" fill="none" stroke="${rb.color}" stroke-opacity="${rb.opacity}" stroke-width="${rb.width}" />`,
         ),
-        ...snap.polyShells.map(
-          (sh) =>
-            `    <polygon points="${sh.points}" fill="${sh.color}" fill-opacity="${sh.fillOpacity}" stroke="${sh.color}" stroke-opacity="${sh.opacity}" stroke-width="${sh.width}" stroke-linejoin="round" />`,
-        ),
-        `    <polygon data-morph-poly="true" points="${snap.polyPointsAttr}" fill="url(#poly-fill)" stroke="${pal.primary}" stroke-width="1.8" stroke-linejoin="round" />`,
+        `    <polygon data-morph-poly="true" points="${snap.polyPointsAttr}" fill="url(#poly-fill)" stroke="${pal.primary}" stroke-width="2" stroke-linejoin="round" />`,
         ...snap.polyPoints.map(
           (p, idx) =>
-            `    <circle data-vertex-id="V${idx + 1}" cx="${p.x}" cy="${p.y}" r="${idx % 4 === 0 ? 2.5 : 1.4}" fill="${idx % 4 === 0 ? pal.secondary : pal.primary}" fill-opacity="0.88" />`,
+            `    <circle data-vertex-id="V${idx + 1}" cx="${p.x}" cy="${p.y}" r="${idx % 4 === 0 ? 2.6 : 1.4}" fill="${idx % 4 === 0 ? pal.secondary : pal.primary}" fill-opacity="0.9" />`,
         ),
       ].join("\n")
     : "";

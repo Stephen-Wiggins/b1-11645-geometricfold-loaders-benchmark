@@ -55,7 +55,7 @@ const HOTSPOTS = [
     x: 688,
     y: 528,
     label: "B · 24V POLYMORPH",
-    text: `Polygon Morph · 恒定 ${MORPH_VERTEX_COUNT} 顶点五层渐缩曲线弦带形变（Triangle -> Square -> Hex -> Octa -> Star）`,
+    text: `Polygon Morph · 恒定 ${MORPH_VERTEX_COUNT} 顶点三重双曲 Bezier 曲线弦织网络（Triangle -> Square -> Hex -> Octa -> Star）`,
   },
 ] as const;
 
@@ -67,7 +67,7 @@ export const ShowcaseGrid: React.FC = () => {
   const [mode, setMode] = useState<LoaderMode>("showcase-grid");
   const [paletteId, setPaletteId] = useState<AtelierPaletteId>("tideline");
   const [seed, setSeed] = useState<number>(203445);
-  const [t, setT] = useState<number>(2.0);
+  const [t, setT] = useState<number>(0.0);
   const [reducedMotion, setReducedMotion] = useState<boolean>(initialReduced);
   const [playing, setPlaying] = useState<boolean>(!initialReduced);
   const [speed, setSpeed] = useState<1 | 2>(1);
@@ -440,25 +440,13 @@ export const ShowcaseGrid: React.FC = () => {
                         strokeWidth={rb.width}
                       />
                     ))}
-                    {snap.polyShells.map((sh, idx) => (
-                      <polygon
-                        key={`sh-${idx}`}
-                        points={sh.points}
-                        fill={sh.color}
-                        fillOpacity={sh.fillOpacity}
-                        stroke={sh.color}
-                        strokeOpacity={sh.opacity}
-                        strokeWidth={sh.width}
-                        strokeLinejoin="round"
-                      />
-                    ))}
                     <polygon
                       data-testid="morph-poly"
                       data-morph-poly="true"
                       points={snap.polyPointsAttr}
                       fill="url(#poly-fill)"
                       stroke={pal.primary}
-                      strokeWidth={1.8}
+                      strokeWidth={2}
                       strokeLinejoin="round"
                     />
                     {snap.polyPoints.map((p, idx) => (
@@ -467,9 +455,9 @@ export const ShowcaseGrid: React.FC = () => {
                         data-vertex-id={`V${idx + 1}`}
                         cx={p.x}
                         cy={p.y}
-                        r={idx % 4 === 0 ? 2.5 : 1.4}
+                        r={idx % 4 === 0 ? 2.6 : 1.4}
                         fill={idx % 4 === 0 ? pal.secondary : pal.primary}
-                        fillOpacity={0.88}
+                        fillOpacity={0.9}
                       />
                     ))}
                   </g>
