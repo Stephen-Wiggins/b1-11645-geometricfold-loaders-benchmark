@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+import { fileURLToPath } from "node:url";
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const DIST = path.join(ROOT, "03_solution/dist");
 const OUT_HTML = path.join(ROOT, "GeometricFold-02634.html");
 
@@ -17,7 +18,9 @@ for (const f of files) {
   if (f.endsWith(".js")) js += txt + "\n";
 }
 
-const lic = fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8").replace(/-->/g, "-- >");
+const lic = fs
+  .readFileSync(path.join(ROOT, "LICENSE"), "utf8")
+  .replace(/-->/g, "-- >");
 
 let single = distHtml
   .replace(/<link[^>]*rel="stylesheet"[^>]*>/g, "")
@@ -29,8 +32,14 @@ single = single.replace(
 );
 single = single.replace(
   "</body>",
-  () => `  <!-- License (MIT): ${lic.split("\n")[0]} -->\n  <script type="module">\n${js}\n  </script>\n</body>`,
+  () =>
+    `  <!-- License (MIT): ${lic + "\n" + ["react", "react-dom", "scheduler"].map((dep) => fs.readFileSync(path.join(ROOT, "03_solution/node_modules", dep, "LICENSE"), "utf8")).join("\n")} -->\n  <script type="module">\n${js}\n  </script>\n</body>`,
 );
 
 fs.writeFileSync(OUT_HTML, single, "utf8");
-console.log(JSON.stringify({ out: path.basename(OUT_HTML), bytes: fs.statSync(OUT_HTML).size }));
+console.log(
+  JSON.stringify({
+    out: path.basename(OUT_HTML),
+    bytes: fs.statSync(OUT_HTML).size,
+  }),
+);

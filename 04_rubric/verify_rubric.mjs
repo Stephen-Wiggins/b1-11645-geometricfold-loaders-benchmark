@@ -1,343 +1,577 @@
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
-import { spawn, execSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
-
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const SOL_DIR = path.join(ROOT, "03_solution");
-const require = createRequire(path.join(SOL_DIR, "package.json"));
-const { chromium } = require("playwright");
-const MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-
-function sha256(fp) {
-  return crypto.createHash("sha256").update(fs.readFileSync(fp)).digest("hex");
-}
-
-function lum(rgb) {
-  const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-  if (!m) return 0;
-  const c = [Number(m[1]), Number(m[2]), Number(m[3])].map((v) => {
-    const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+import { fileURLToPath, pathToFileURL } from "node:url";
+const root = fileURLToPath(new URL("../", import.meta.url));
+process.chdir(root);
+const cwd = path.join(root, "03_solution"),
+  { chromium } = createRequire(path.join(cwd, "package.json"))("playwright");
+const spec = JSON.parse(
+  fs.readFileSync(
+    "02_inputs/" + fs.readdirSync("02_inputs").find((s) => s.endsWith(".json")),
+  ),
+);
+const orb = spec.problemCode === "02631",
+  file = orb ? "KineticOrb-02631.html" : "GeometricFold-02634.html";
+const results = [];
+const check = (name, ok, detail = "") => {
+  results.push({ name, passed: !!ok, detail });
+  console.log(ok ? "PASS" : "FAIL", name, detail);
+};
+const hash = (s) => createHash("sha256").update(s).digest("hex");
+const inputs = fs
+  .readFileSync("02_inputs/SHA256SUMS", "utf8")
+  .trim()
+  .split(/\r?\n/)
+  .map((s) => s.split(/\s+/));
+check(
+  "输入稿与规格校验和",
+  inputs.length === 2 &&
+    inputs.every(
+      ([h, f]) => hash(fs.readFileSync(path.join("02_inputs", f))) === h,
+    ),
+);
+execFileSync("npm", ["run", "build"], { cwd, stdio: "inherit" });
+const submitted = hash(fs.readFileSync(file));
+execFileSync(process.execPath, ["04_rubric/offline.mjs"]);
+check("离线文件由当前源码重建", hash(fs.readFileSync(file)) === submitted);
+let browser = await chromium.launch(
+  fs.existsSync("/Applications/Google Chrome.app")
+    ? { channel: "chrome" }
+    : { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
+);
+try {
+  const page = await browser.newPage({
+    offline: true,
+    viewport: { width: 1440, height: 900 },
+    hasTouch: true,
+    reducedMotion: "no-preference",
   });
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-}
-
-function cr(a, b) {
-  const l1 = lum(a);
-  const l2 = lum(b);
-  return Number(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2));
-}
-
-async function waitServer(url) {
-  const st = Date.now();
-  while (Date.now() - st < 15000) {
-    try {
-      const r = await fetch(url);
-      if (r.ok) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error("Preview server timeout");
-}
-
-function getArg(flag) {
-  const idx = process.argv.indexOf(flag);
-  return idx !== -1 && process.argv[idx + 1] ? process.argv[idx + 1] : null;
-}
-
-async function setSlider(page, selector, val) {
-  await page.$eval(
-    selector,
-    (el, v) => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, String(v));
-      el.dispatchEvent(new Event("input", { bubbles: true }));
-      el.dispatchEvent(new Event("change", { bubbles: true }));
-    },
-    val,
-  );
-}
-
-async function run() {
-  const strict = process.argv.includes("--strict");
-  const reportArg = getArg("--report");
-  const results = [];
-  const rec = (id, ok, detail) => results.push({ id, status: ok ? "PASS" : "FAIL", detail });
-
-  const specPath = path.join(ROOT, "02_inputs/spec_11645_geometricfold_.json");
-  const bpPath = path.join(ROOT, "02_inputs/blueprint_11645.svg");
-  const sumsText = fs.readFileSync(path.join(ROOT, "02_inputs/SHA256SUMS"), "utf8");
-  const q10Ok =
-    fs.existsSync(specPath) &&
-    fs.existsSync(bpPath) &&
-    sumsText.includes(sha256(specPath)) &&
-    sumsText.includes(sha256(bpPath));
-  rec("Q-10", q10Ok, `inputsChecksumMatch=${q10Ok}`);
-
-  let buildOk = false;
-  try {
-    execSync("npm run typecheck && npm run build", { cwd: SOL_DIR, stdio: "pipe" });
-    buildOk = fs.existsSync(path.join(SOL_DIR, "dist/index.html"));
-  } catch {}
-  rec("Q-09", buildOk, `tscAndViteBuildExit0=${buildOk}`);
-
-  const proc = spawn("npm", ["run", "preview"], { cwd: SOL_DIR, stdio: "ignore", detached: true });
-  const baseUrl = "http://127.0.0.1:4192";
-  let browser;
-  try {
-    await waitServer(baseUrl);
-    browser = await chromium.launch(
-      fs.existsSync(MAC_CHROME)
-        ? { executablePath: MAC_CHROME, headless: true }
-        : { headless: true },
+  page.setDefaultTimeout(4400);
+  const err = [],
+    requests = [];
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url())) requests.push(r.url());
+  });
+  page.on("pageerror", (e) => err.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") err.push(m.text());
+  });
+  const el = (s) => page.getByTestId(s),
+    click = (id) => el(id).click(),
+    svg = el("main-svg");
+  const state = () => page.evaluate(() => window.__LOADER_DEBUG__.getState());
+  const seek = async (t) => {
+    await page.evaluate((ms) => window.__LOADER_DEBUG__.seekMs(ms), t * 1000);
+    await page.waitForFunction(
+      (t) => window.__LOADER_DEBUG__.getState().t === t,
+      t,
     );
-    const ssDir = path.join(ROOT, "04_rubric/screenshots");
-    fs.mkdirSync(ssDir, { recursive: true });
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
-    const page = await ctx.newPage();
-    const consoleErr = [];
-    const pageErr = [];
-    page.on("console", (m) => {
-      if (m.type() === "error") consoleErr.push(m.text());
+  };
+  const stage = async () => hash(await svg.innerHTML());
+  const photo = async (key) =>
+    page.screenshot({
+      path: "04_rubric/screenshots/" + key + ".png",
+      fullPage: true,
     });
-    page.on("pageerror", (e) => pageErr.push(String(e)));
-
-    await page.goto(baseUrl, { waitUntil: "networkidle" });
-    await page.waitForSelector('[data-testid="main-svg"]');
-
-    const hdrBg = await page.$eval('[data-testid="hdr"]', (el) => getComputedStyle(el).backgroundColor);
-    rec("V-01", hdrBg === "rgb(19, 42, 35)", `hdrBg=${hdrBg}`);
-    const deskSW = await page.evaluate(() => document.documentElement.scrollWidth);
-    const borderTop = await page.$eval('[data-testid="stage-card"]', (el) => getComputedStyle(el).borderTopColor);
-    rec("V-08", borderTop === "rgb(15, 118, 110)", `borderTop=${borderTop}`);
-
-    const hudT = await page.textContent('[data-testid="hud-time"]');
-    const hudL = await page.textContent('[data-testid="hud-layers"]');
-    rec("V-02", Boolean(hudT && hudL === "Layers: 3 / 3"), `hud=${hudT}/${hudL}`);
-
-    const baysVis =
-      (await page.locator('[data-testid="bay-01"]').isVisible()) &&
-      (await page.locator('[data-testid="bay-02"]').isVisible()) &&
-      (await page.locator('[data-testid="bay-03"]').isVisible());
-    rec("V-03", (await page.locator('[data-testid="main-svg"]').isVisible()) && baysVis, `showcaseBays=${baysVis}`);
-
-    const vCount = await page.locator("[data-vertex-id]").count();
-    rec("V-04", vCount === 24, `vertices=${vCount}`);
-    rec("Q-02", vCount === 24, `vertices=${vCount}`);
-    rec("V-05", (await page.locator(".hotspot-dot").count()) === 2, "hotspots=2");
-    rec("V-09", (await page.locator(".btn-grid button[data-testid^='bm-']").count()) === 5, "bookmarks=5");
-
-    const hdrSt = await page.$eval('[data-testid="hdr"]', (el) => ({
-      fg: getComputedStyle(el).color,
-      bg: getComputedStyle(el).backgroundColor,
-    }));
-    const bodySt = await page.evaluate(() => ({
-      fg: getComputedStyle(document.body).color,
-      bg: getComputedStyle(document.body).backgroundColor,
-    }));
-    const hdrCR = cr(hdrSt.fg, hdrSt.bg);
-    const bodyCR = cr(bodySt.fg, bodySt.bg);
-    rec("V-12", hdrCR >= 4.5 && bodyCR >= 4.5, `hdr=${hdrCR}:1, body=${bodyCR}:1`);
-    await page.screenshot({ path: path.join(ssDir, "01_showcase_grid.png"), fullPage: true });
-
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.waitForTimeout(80);
-    const d1280SW = await page.evaluate(() => document.documentElement.scrollWidth);
-    rec("V-10", deskSW <= 1440 && d1280SW <= 1280, `1440=${deskSW}, 1280=${d1280SW}`);
-    await page.setViewportSize({ width: 1440, height: 900 });
-
-    // F-14 & Q-05: Zero layout reflow + polygon morphing 0 -> 2 -> 4 -> 8 + bit-exact 2.0s rewind
-    const getRect = () => page.$eval('[data-testid="main-svg"]', (el) => el.getBoundingClientRect().toJSON());
-    await setSlider(page, '[data-testid="time-slider"]', 0.0);
-    const r0 = await getRect();
-    const p0 = await page.getAttribute('[data-testid="morph-poly"]', "points");
-    await setSlider(page, '[data-testid="time-slider"]', 2.0);
-    const r2 = await getRect();
-    const p2 = await page.getAttribute('[data-testid="morph-poly"]', "points");
-    await setSlider(page, '[data-testid="time-slider"]', 4.0);
-    const p4 = await page.getAttribute('[data-testid="morph-poly"]', "points");
-    await setSlider(page, '[data-testid="time-slider"]', 8.0);
-    const r8 = await getRect();
-    const p8 = await page.getAttribute('[data-testid="morph-poly"]', "points");
-    await setSlider(page, '[data-testid="time-slider"]', 2.0);
-    const p2Again = await page.getAttribute('[data-testid="morph-poly"]', "points");
-    rec("F-14", p0 !== p2 && p2 !== p4 && p4 !== p8 && p2 === p2Again, `morphChanged=${p0 !== p2 && p2 !== p8}, rewindExact=${p2 === p2Again}`);
-
-    const reflowDelta =
-      Math.abs(r0.height - r2.height) +
-      Math.abs(r2.height - r8.height) +
-      Math.abs(r0.top - r8.top);
-    // Measure non-blocking click latency while Play is active on showcase-grid
-    await page.click('[data-testid="play-btn"]');
-    await page.waitForTimeout(120);
-    const clickStart = Date.now();
-    await page.click('[data-testid="hs2"]');
-    const clickLatencyMs = Date.now() - clickStart;
-    await page.click('[data-testid="play-btn"]');
-    rec("Q-05", reflowDelta < 0.5 && clickLatencyMs < 150, `reflowDelta=${reflowDelta.toFixed(2)}, clickMs=${clickLatencyMs}`);
-
-    // F-13: Seed 203445 vs Seed 314 and mode switch
-    await setSlider(page, '[data-testid="time-slider"]', 2.0);
-    await page.click('[data-testid="seed-314"]');
-    const pSeed314 = await page.getAttribute('[data-testid="morph-poly"]', "points");
-    await page.click('[data-testid="seed-203445"]');
-    await page.click('[data-testid="mode-origami-cube"]');
-    await page.screenshot({ path: path.join(ssDir, "02_origami_fold.png"), fullPage: true });
-    await page.click('[data-testid="mode-poly-morph"]');
-    await page.screenshot({ path: path.join(ssDir, "03_polymorph_wave.png"), fullPage: true });
-    await page.click('[data-testid="mode-showcase-grid"]');
-    rec("F-13", pSeed314 !== p2, `seedChanged=${pSeed314 !== p2}`);
-
-    // F-04, F-05, Q-03, Q-04: Bookmarks first & last
-    await page.click('[data-testid="bm-0"]');
-    const pFirst = await page.textContent('[data-testid="hud-phase"]');
-    await page.click('[data-testid="bm-4"]');
-    const pLast = await page.textContent('[data-testid="hud-phase"]');
-    rec("Q-03", pFirst === "Phase: Fold Zero", `first=${pFirst}`);
-    rec("Q-04", pLast === "Phase: Star Lock", `last=${pLast}`);
-    rec("F-04", pLast === "Phase: Star Lock", `bmLast=${pLast}`);
-    rec("F-05", pFirst !== pLast, `${pFirst}->${pLast}`);
-
-    // F-01 Play, F-02 Reset, F-03 Controlled Clock 1x vs 2x
-    const pageClk = await ctx.newPage();
-    await pageClk.clock.install({ time: 0 });
-    await pageClk.clock.pauseAt(0);
-    await pageClk.goto(baseUrl, { waitUntil: "domcontentloaded" });
-    await pageClk.waitForSelector('[data-testid="hud-time"]');
-    await pageClk.click('[data-testid="reset-btn"]');
-    const resetT = await pageClk.textContent('[data-testid="hud-time"]');
-    rec("F-02", resetT === "t=0.0s / 8.0s", `afterReset=${resetT}`);
-
-    await pageClk.click('[data-testid="play-btn"]');
-    await pageClk.clock.runFor(600);
-    await pageClk.click('[data-testid="play-btn"]');
-    const t1x = Number((await pageClk.textContent('[data-testid="hud-time"]')).match(/t=([0-9.]+)s/)?.[1] || 0);
-
-    await pageClk.click('[data-testid="reset-btn"]');
-    await pageClk.click('[data-testid="speed-btn"]');
-    const spdTxt = await pageClk.textContent('[data-testid="speed-btn"]');
-    await pageClk.click('[data-testid="play-btn"]');
-    await pageClk.clock.runFor(600);
-    await pageClk.click('[data-testid="play-btn"]');
-    const t2x = Number((await pageClk.textContent('[data-testid="hud-time"]')).match(/t=([0-9.]+)s/)?.[1] || 0);
-    await pageClk.close();
-
-    rec("F-01", t1x > 0 && Math.abs(t1x - 0.6) < 0.08, `clk600ms_1x=${t1x}s`);
-    rec("F-03", Boolean(spdTxt && spdTxt.includes("2x")) && Math.abs(t2x - t1x * 2) < 0.08, `speed=${spdTxt}, 1x=${t1x}s, 2x=${t2x}s`);
-
-    // F-06 & F-07: Hotspots
-    await page.click('[data-testid="hs1"]');
-    const i1 = await page.textContent('[data-testid="inspector-text"]');
-    await page.click('[data-testid="hs2"]');
-    const i2 = await page.textContent('[data-testid="inspector-text"]');
-    rec("F-06", Boolean(i1 && i1.includes("Origami Cube")), `hs1=${i1}`);
-    rec("F-07", Boolean(i2 && i2.includes("Polygon Morph")), `hs2=${i2}`);
-
-    // F-08, F-09, F-10, V-07, Q-06: 3 Layer toggles
-    const lyrNames = ["drafting-grid", "loader-geometry", "phase-telemetry"];
-    await page.click(`[data-testid="layer-${lyrNames[0]}"]`);
-    const v0 = await page.getAttribute(`g[data-layer="${lyrNames[0]}"]`, "visibility");
-    await page.click(`[data-testid="layer-${lyrNames[1]}"]`);
-    const v1 = await page.getAttribute(`g[data-layer="${lyrNames[1]}"]`, "visibility");
-    await page.click(`[data-testid="layer-${lyrNames[2]}"]`);
-    const v2 = await page.getAttribute(`g[data-layer="${lyrNames[2]}"]`, "visibility");
-    const hud0 = await page.textContent('[data-testid="hud-layers"]');
-    rec("F-08", v0 === "hidden", `l0Hidden=${v0 === "hidden"}`);
-    rec("F-09", v1 === "hidden", `l1Hidden=${v1 === "hidden"}`);
-    rec("F-10", v2 === "hidden", `l2Hidden=${v2 === "hidden"}`);
-    rec("V-07", v0 === "hidden" && v1 === "hidden" && v2 === "hidden", "all 3 layers hidden cleanly");
-    rec("Q-06", hud0 === "Layers: 0 / 3", `hud=${hud0}`);
-
-    for (const l of lyrNames) await page.click(`[data-testid="layer-${l}"]`);
-    await page.click('[data-testid="bm-2"]');
-
-    // F-11 & Q-07: Export .svg XML DOMParser exact verification
-    await page.click('[data-testid="layer-drafting-grid"]');
-    const liveVerts = await page.$$eval("[data-vertex-id]", (els) =>
-      els.map((e) => ({
-        id: e.getAttribute("data-vertex-id"),
-        cx: e.getAttribute("cx"),
-        cy: e.getAttribute("cy"),
-      })),
+  await page.addInitScript(() => {
+    new MutationObserver((_, m) => {
+      let h = document.querySelector("[data-testid=hud-time]");
+      if (h) {
+        window.initial = h.textContent;
+        m.disconnect();
+      }
+    }).observe(document, { subtree: true, childList: true });
+  });
+  await page.goto(pathToFileURL(path.join(root, file)).href);
+  await svg.waitFor();
+  await page.waitForFunction(() => !!window.__LOADER_DEBUG__);
+  check(
+    "首帧从 0.00 秒开始",
+    await page.evaluate(() => window.initial.startsWith("0.00")),
+  );
+  check(
+    "主舞台 SVG 坐标",
+    (await svg.getAttribute("viewBox")) ===
+      "0 0 " + spec.viewBox.width + " 540",
+    await svg.getAttribute("viewBox"),
+  );
+  check(
+    "顶部配色",
+    (await page
+      .locator("header")
+      .evaluate((e) => getComputedStyle(e).backgroundColor)) ===
+      (orb ? "rgb(18, 17, 29)" : "rgb(19, 42, 35)"),
+  );
+  const base = await svg.boundingBox();
+  await page.waitForTimeout(340);
+  const initialState = await state();
+  check(
+    "首 340ms 自动播放超过 0.26s",
+    initialState.t > 0.26 && initialState.playing,
+    initialState.t,
+  );
+  const hotspot = el("hs1");
+  const response = await hotspot.evaluate(
+    (e) =>
+      new Promise((resolve) => {
+        const m = new MutationObserver(() => {
+          if (e.getAttribute("aria-pressed") === "true") {
+            m.disconnect();
+            resolve(performance.now() - start);
+          }
+        });
+        m.observe(e, { attributes: true });
+        const start = performance.now();
+        e.click();
+      }),
+  );
+  check(
+    "播放中热点单击到面板 DOM 更新小于 50ms",
+    response < 50,
+    response.toFixed(2) + "ms",
+  );
+  const locale = () => page.evaluate(() => document.documentElement.lang);
+  const title = () => page.locator("h1").innerText();
+  check(
+    "默认中文，热点说明已翻译",
+    (await locale()) === "zh-CN" &&
+      /[一-龥]/.test(await page.locator(".note").innerText()),
+  );
+  const beforeLang = (await state()).t;
+  await click("lang-en");
+  check(
+    "播放中切换英语，说明更新且时钟继续",
+    (await locale()) === "en" &&
+      (await title()) === (orb ? "Atomic Fusion" : "Motion studies") &&
+      !/[一-龥]/.test(await page.locator(".note").innerText()) &&
+      (await state()).playing &&
+      (await state()).t >= beforeLang,
+  );
+  await click("lang-zh");
+  const delta = await svg.boundingBox();
+  check(
+    "播放期间舞台不位移",
+    Object.keys(base).every((k) => base[k] === delta[k]),
+  );
+  await click("hs1");
+  await click("play-btn");
+  const frozen = await stage();
+  await page.waitForTimeout(350);
+  check(
+    "暂停后 SVG 不变",
+    frozen === (await stage()) && !(await state()).playing,
+  );
+  await click("reset-btn");
+  check("归零", (await state()).t === 0);
+  await page.getByRole("button", { name: "前进 0.1 秒" }).click();
+  check("固定步长 0.1s", (await state()).t === 0.1);
+  for (const speed of [1, 2]) {
+    if (speed === 2) await click("speed-btn");
+    await click("reset-btn");
+    await click("play-btn");
+    const [elapsed, observed] = await page.evaluate(async () => {
+      const read = () => window.__LOADER_DEBUG__.getState().t;
+      const a = performance.now(),
+        t = read();
+      await new Promise((r) => setTimeout(r, 550));
+      return [(performance.now() - a) / 1000, read() - t];
+    });
+    check(
+      speed + "× 时钟",
+      Math.abs(observed / elapsed - speed) < 0.2,
+      (observed / elapsed).toFixed(3),
     );
-    const [dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-testid="export-svg-btn"]')]);
-    const svgText = fs.readFileSync(await dl.path(), "utf-8");
-    const parsed = await page.evaluate(
-      ({ xml, live }) => {
-        const doc = new DOMParser().parseFromString(xml, "image/svg+xml");
-        const err = doc.querySelector("parsererror");
-        const gVis = Object.fromEntries(
-          Array.from(doc.querySelectorAll("g[data-layer]")).map((g) => [
-            g.getAttribute("data-layer"),
-            g.getAttribute("visibility"),
-          ]),
-        );
-        const ex = Array.from(doc.querySelectorAll("[data-vertex-id]")).map((e) => ({
-          id: e.getAttribute("data-vertex-id"),
-          cx: e.getAttribute("cx"),
-          cy: e.getAttribute("cy"),
-        }));
-        const nodesExact =
-          ex.length === live.length &&
-          live.every((v, i) => v.id === ex[i].id && v.cx === ex[i].cx && v.cy === ex[i].cy);
-        return {
-          err: Boolean(err),
-          layersOk:
-            gVis["drafting-grid"] === "hidden" &&
-            gVis["loader-geometry"] === "visible" &&
-            gVis["phase-telemetry"] === "visible",
-          nodesExact,
-        };
-      },
-      { xml: svgText, live: liveVerts },
-    );
-    await page.click('[data-testid="layer-drafting-grid"]');
-    rec("F-11", !parsed.err && parsed.layersOk && parsed.nodesExact, `file=${dl.suggestedFilename()}, exact=${parsed.nodesExact}`);
-    rec("Q-07", !parsed.err && parsed.layersOk && parsed.nodesExact, `bytes=${svgText.length}, exact=${parsed.nodesExact}`);
-
-    // V-06 & F-12: Reduced motion disables Play
-    await page.click('[data-testid="reduced-btn"]');
-    const redTxt = await page.textContent('[data-testid="reduced-btn"]');
-    const playDis = await page.isDisabled('[data-testid="play-btn"]');
-    rec("V-06", Boolean(redTxt && redTxt.includes("ON")), `reduced=${redTxt}`);
-    rec("F-12", playDis, `playDisabled=${playDis}`);
-    await page.screenshot({ path: path.join(ssDir, "04_reduced_motion.png"), fullPage: true });
-
-    // V-11 & Q-08: 390px mobile zero overflow
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForTimeout(100);
-    const mobSW = await page.evaluate(() => document.documentElement.scrollWidth);
-    rec("V-11", mobSW <= 390, `mobSW=${mobSW}/390`);
-    rec("Q-08", deskSW <= 1440 && d1280SW <= 1280 && mobSW <= 390, `desk1440=${deskSW}, desk1280=${d1280SW}, mob=${mobSW}`);
-    await page.screenshot({ path: path.join(ssDir, "05_mobile_390.png"), fullPage: true });
-
-    rec("Q-01", consoleErr.length === 0 && pageErr.length === 0, `consoleErr=${consoleErr.length}, pageErr=${pageErr.length}`);
-
-    const passed = results.filter((r) => r.status === "PASS").length;
-    const summary = {
-      benchmark: "B1-11645 GeometricFold Loaders",
-      total: results.length,
-      passed,
-      failed: results.length - passed,
-      all_passed: passed === 36,
-      results,
-    };
-    const jsonOut = JSON.stringify(summary, null, 2);
-    console.log(jsonOut);
-    if (reportArg) {
-      fs.writeFileSync(path.resolve(ROOT, reportArg), jsonOut + "\n", "utf8");
-    }
-    if ((strict || true) && passed !== 36) process.exit(1);
-  } finally {
-    if (browser) await browser.close();
-    try {
-      process.kill(-proc.pid);
-    } catch {}
+    await click("play-btn");
   }
+  await click("speed-btn");
+  let stamps = [];
+  for (let i = 0; i < 5; i++) {
+    await click("bm-" + i);
+    stamps.push((await state()).t);
+  }
+  check(
+    "五个时间书签",
+    stamps.every((t, i) => t === spec.bookmarks[i].t),
+    stamps,
+  );
+  const plate = el("material");
+  const sample = () =>
+    plate.evaluate((canvas) => {
+      const gl = canvas.getContext("webgl2"),
+        data = new Uint8Array(canvas.width * canvas.height * 4);
+      gl.readPixels(
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        data,
+      );
+      let a = 0,
+        low = 255,
+        high = 0;
+      for (let j = 0; j < data.length; j += 412) {
+        a = Math.imul(a ^ data[j], 16777619);
+        low = Math.min(low, data[j]);
+        high = Math.max(high, data[j]);
+      }
+      return [a, high - low];
+    });
+  check(
+    "启动进入 3D 材质视图",
+    (await plate.isVisible()) && (await sample())[1] > 80,
+  );
+  await seek(1.13);
+  const first = await sample();
+  await seek(4.57);
+  const second = await sample();
+  await seek(1.13);
+  check(
+    "3D 画面随时间变化且可精确回退",
+    first[0] !== second[0] && first[0] === (await sample())[0],
+  );
+  const materialModes = spec.presets ?? spec.modes;
+  const distinct = new Set();
+  for (const obj of materialModes) {
+    await click((orb ? "preset-" : "mode-") + obj.id);
+    await page.waitForTimeout(150);
+    distinct.add((await sample())[0]);
+    await photo("3d-" + obj.id);
+  }
+  check("四个 3D 视图的实际像素不同", distinct.size === 4);
+  await click((orb ? "preset-" : "mode-") + materialModes[0].id);
+  await page.waitForTimeout(150);
+  await seek(orb ? 3.29 : 0.21);
+  await photo("desktop");
+  const still = (await sample())[0],
+    frozenT = (await state()).t;
+  await click("lang-en");
+  await page.mouse.move(0, 0);
+  await photo("desktop-en");
+  check(
+    "切换英文后 3D 画面、暂停状态与进度一致",
+    still === (await sample())[0] &&
+      !(await state()).playing &&
+      frozenT === (await state()).t &&
+      (await el("export-png-btn").innerText()) === "Export PNG",
+  );
+  await click("lang-zh");
+  check(
+    "切回中文后 3D 帧不变",
+    (await title()) === (orb ? "原子聚变" : "几何动势") &&
+      still === (await sample())[0],
+  );
+  const canvasSize = await plate.evaluate((c) => [c.width, c.height]);
+  const download = page.waitForEvent("download");
+  await click("export-png-btn");
+  const png = fs.readFileSync(await (await download).path());
+  check(
+    "PNG 签名及像素尺寸与 3D 画布一致",
+    png.toString("ascii", 1, 4) === "PNG" &&
+      png.readUInt32BE(16) === canvasSize[0] &&
+      png.readUInt32BE(20) === canvasSize[1],
+    canvasSize,
+  );
+  const baseLayer = (await sample())[0];
+  if (!orb) await page.locator(".layerMenu").click();
+  const layerPrints = new Set([baseLayer]);
+  for (let j = 0; j < 3; j++) {
+    await click("layer-" + j);
+    layerPrints.add((await sample())[0]);
+    await click("layer-" + j);
+  }
+  if (!orb) await page.locator(".layerMenu").click();
+  check(
+    "三个 3D 图层独立生效并可还原",
+    layerPrints.size === 4 && (await sample())[0] === baseLayer,
+  );
+  const timeAtSwitch = (await state()).t;
+  await click("vector-btn");
+  check(
+    "切至 SVG 保留时间和可见状态",
+    (await state()).t === timeAtSwitch &&
+      (await svg.evaluate((e) => getComputedStyle(e).opacity === "1")) &&
+      (await el("export-svg-btn").isVisible()),
+  );
+  await seek(8);
+  const savedVector = await stage();
+  await click("lang-en");
+  check(
+    "矢量视图切换语言后保持几何与导出模式",
+    savedVector === (await stage()) &&
+      (await el("export-svg-btn").isVisible()) &&
+      !/[一-龥]/.test(await svg.getAttribute("aria-label")),
+  );
+  await click("lang-zh");
+  const endpoint = await stage();
+  await seek(2);
+  const signature = await stage();
+  await seek(6.217);
+  await seek(2);
+  check("2s 回退后 SVG 完全一致", signature === (await stage()));
+  const snapshots = new Set();
+  for (const n of [spec.seed, ...spec.alternativeSeeds]) {
+    if (orb) await click("seed-" + n);
+    else await el("seed").selectOption(String(n));
+    snapshots.add(await stage());
+  }
+  check("三个种子均改变几何", snapshots.size === 3);
+  if (orb) await click("seed-" + spec.seed);
+  else await el("seed").selectOption(String(spec.seed));
+  check("恢复种子可重现", signature === (await stage()));
+  const modes = spec.presets ?? spec.modes,
+    seen = new Set(),
+    select = (i) => click((orb ? "preset-" : "mode-") + modes[i].id);
+  for (let i = 0; i < 4; i++) {
+    await select(i);
+    seen.add(await stage());
+    if (i) await photo(modes[i].id);
+  }
+  check("四种显示模式", seen.size === 4);
+  await select(0);
+  await seek(orb ? 3.6 : 2);
+  await photo("svg-desktop");
+  if (orb) {
+    const filter = page.locator("#kinetic-gooey");
+    check(
+      "液态滤镜边界",
+      await filter.evaluate(
+        (e) =>
+          ["x", "y", "width", "height"]
+            .map((k) => e.getAttribute(k))
+            .join(",") === "-25%,-25%,150%,150%" &&
+          !!e.querySelector("feGaussianBlur") &&
+          !!e.querySelector("feColorMatrix"),
+      ),
+    );
+    check(
+      "12 颗粒子分布在三条轨道",
+      (await svg
+        .locator("[data-orbiter-id]")
+        .evaluateAll(
+          (es) =>
+            new Set(es.map((e) => e.getAttribute("data-orbiter-id"))).size ===
+            12,
+        )) && (await svg.locator("polyline").count()) === 12,
+    );
+    const offsets = [];
+    for (let t of [0, 4, 8]) {
+      await seek(t);
+      offsets.push(
+        Number(await el("progress-ring").getAttribute("stroke-dashoffset")),
+      );
+    }
+    check(
+      "进度环 0、50、100% 误差小于 0.001px",
+      offsets.every((v, i) => Math.abs(v - (2 - i) * Math.PI * 168) < 0.001),
+      offsets,
+    );
+    await seek(4);
+    await el("progress-slider").press("Home");
+    check(
+      "手动进度独立于播放时钟",
+      !(await el("sync-progress-toggle").isChecked()) &&
+        (await state()).t === 4 &&
+        (await el("hud-progress").textContent()) === "0%",
+    );
+    await click("sync-progress-toggle");
+    check(
+      "暂停时重新同步立即恢复 50%",
+      (await el("hud-progress").textContent()) === "50%",
+    );
+    await page.locator(".focus").click();
+    const focus = await page.locator("aside").isHidden();
+    await page.keyboard.press("Escape");
+    check(
+      "大图显示和 Esc 返回",
+      focus && (await page.locator("aside").isVisible()),
+    );
+  } else {
+    check("15 层折纸投影", (await page.locator("[data-leaf]").count()) === 15);
+    await click("paper-net");
+    const cube = page.locator("[data-face]"),
+      poly = el("morph-poly");
+    check("六个铰接面", (await cube.count()) === 6);
+    const closed = await el("origami-group").innerHTML();
+    await seek(0);
+    check("展开和闭合不同", closed !== (await el("origami-group").innerHTML()));
+    check(
+      "实际声波射线数量 156",
+      await el("wave-group")
+        .locator("path")
+        .evaluate((e) => e.getAttribute("d").split("M").length === 157),
+    );
+    check(
+      "五条虚线声环",
+      (await el("wave-group").locator("circle[stroke-dashoffset]").count()) ===
+        5,
+    );
+    await click("paper-net");
+    const samples = [];
+    for (let t = 0; t <= 8; t += 0.25) {
+      await seek(t);
+      samples.push(await poly.getAttribute("points"));
+    }
+    check(
+      "33 帧保持 24 个顶点",
+      samples.every((s) => s.split(" ").length === 24),
+    );
+    const corners = (s) => {
+      let pts = s.split(" ").map((v) => v.split(",").map(Number));
+      return pts.filter(([x, y], i) => {
+        const [a, b] = pts[(i + 1) % 24],
+          [c, d] = pts[(i + 23) % 24];
+        return Math.abs((a - x) * (d - y) - (c - x) * (b - y)) > 0.5;
+      }).length;
+    };
+    const counts = samples.filter((_, i) => i % 8 === 0).map(corners);
+    check("轮廓角点 3、4、6、8、10", counts.join() === "3,4,6,8,10", counts);
+  }
+  const layer = (i) => click("layer-" + i);
+  if (!orb) await page.locator(".layerMenu").click();
+  for (let i = 0; i < 3; i++) await layer(i);
+  check(
+    "三个图层可全部关闭",
+    (await svg.locator("g[data-layer][visibility=hidden]").count()) === 3,
+  );
+  await layer(1);
+  await layer(2);
+  if (!orb) await page.locator(".layerMenu").click();
+  const dl = page.waitForEvent("download");
+  await click("export-svg-btn");
+  const xml = fs.readFileSync(await (await dl).path(), "utf8");
+  const exported = await svg.evaluate((live, xml) => {
+    const doc = new DOMParser().parseFromString(xml, "image/svg+xml");
+    return [
+      doc.documentElement.localName === "svg" &&
+        !doc.querySelector("parsererror,script,foreignObject"),
+      doc.querySelectorAll('[data-layer][visibility="hidden"]').length === 1,
+      Array.from(live.querySelectorAll("[data-layer]")).every((e, i) =>
+        e.isEqualNode(doc.querySelectorAll("[data-layer]")[i]),
+      ),
+    ];
+  }, xml);
+  check("导出为独立 SVG", exported[0]);
+  check("导出保留图层开关", exported[1]);
+  check("导出图层节点等于当前帧", exported[2]);
+  if (!orb) await page.locator(".layerMenu").click();
+  await layer(0);
+  if (!orb) await page.locator(".layerMenu").click();
+  await click("play-btn");
+  await page.locator(".switch:visible").click();
+  check(
+    "减弱动效锁定自动播放",
+    (await el("play-btn").isDisabled()) && !(await state()).playing,
+  );
+  await click("bm-0");
+  let begin = await stage();
+  await click("bm-4");
+  check(
+    "减弱动效保留静态书签",
+    begin !== (await stage()) &&
+      (orb
+        ? (await el("hud-progress").textContent()) === "100%"
+        : (await el("morph-poly").getAttribute("points")).split(" ").length ===
+          24),
+  );
+  if (!orb)
+    check("减弱动效 8s 帧与正常 8s 帧完全一致", endpoint === (await stage()));
+  await photo("reduced-end");
+  await page.locator(".switch:visible").click();
+  await click("material-btn");
+  await seek(orb ? 3.29 : 0.21);
+  await page.waitForTimeout(120);
+  check(
+    "矢量切回材质可正常渲染",
+    (await plate.isVisible()) && (await sample())[1] > 80,
+  );
+  for (let [width, height] of [
+    [1440, 900],
+    [1280, 720],
+    [768, 1024],
+    [320, 650],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(110);
+    check(
+      width + "×" + height + " 无横向滚动",
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await photo("mobile");
+  await el("lang-en").tap();
+  await photo("mobile-en");
+  check(
+    "手机可触控切换英文且无横向溢出",
+    (await locale()) === "en" &&
+      (await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      )),
+  );
+  await el("lang-zh").tap();
+  check(
+    "手机可切回中文且书签不折行",
+    (await locale()) === "zh-CN" &&
+      (await el("bm-4").evaluate(
+        (el) => el.getBoundingClientRect().height <= 40,
+      )),
+  );
+  for (let k of [1, 2]) {
+    const h = el("hs" + k);
+    await h.scrollIntoViewIfNeeded();
+    await h.tap();
+    check(
+      "手机触控热点 " + k,
+      (await h.getAttribute("aria-pressed")) === "true" &&
+        (await page.locator(".note").isVisible()),
+    );
+    await h.tap();
+  }
+  await click("lang-en");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await el("play-btn").waitFor();
+  check(
+    "系统减弱动效初次打开停在零帧",
+    (await el("play-btn").isDisabled()) && (await state()).t === 0,
+  );
+  check("刷新后保留所选语言", (await locale()) === "en");
+  await click("lang-zh");
+  await page.addInitScript(() => {
+    const prev = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (k, ...opts) {
+      return k === "webgl2" ? null : prev.call(this, k, ...opts);
+    };
+  });
+  await page.reload();
+  await el("export-svg-btn").waitFor();
+  check(
+    "未启用 WebGL 时使用 SVG",
+    (await el("material-btn").isDisabled()) &&
+      (await svg.evaluate((e) => getComputedStyle(e).opacity === "1")),
+  );
+  check("离线无外部请求", requests.length === 0, requests);
+  check("浏览器无控制台错误", err.length === 0, err);
+} catch (e) {
+  check("脚本完整执行", false, e.message);
+} finally {
+  await browser.close();
 }
-
-run().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+const report = {
+  problem: spec.problemCode,
+  total: results.length,
+  passed: results.filter((r) => r.passed).length,
+  results,
+};
+fs.writeFileSync(
+  "04_rubric/rubric_report.json",
+  JSON.stringify(report, null, 2),
+);
+if (report.total !== report.passed) process.exitCode = 1;

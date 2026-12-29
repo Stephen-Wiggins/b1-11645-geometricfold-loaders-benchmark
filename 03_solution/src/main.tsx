@@ -1,10 +1,9 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { ShowcaseGrid } from "./ShowcaseGrid";
+import { LocaleProvider } from "./Locale";
+import { createRoot } from "react-dom/client";
+import { Showcase } from "./ShowcaseGrid";
 import "./styles.css";
-
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <ShowcaseGrid />
-  </React.StrictMode>,
+createRoot(document.getElementById("root")!).render(
+  <LocaleProvider>
+    <Showcase />
+  </LocaleProvider>,
 );

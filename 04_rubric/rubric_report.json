@@ -1,189 +1,312 @@
 {
-  "benchmark": "B1-11645 GeometricFold Loaders",
-  "total": 36,
-  "passed": 36,
-  "failed": 0,
-  "all_passed": true,
+  "problem": "02634",
+  "total": 58,
+  "passed": 58,
   "results": [
     {
-      "id": "Q-10",
-      "status": "PASS",
-      "detail": "inputsChecksumMatch=true"
+      "name": "输入稿与规格校验和",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "Q-09",
-      "status": "PASS",
-      "detail": "tscAndViteBuildExit0=true"
+      "name": "离线文件由当前源码重建",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-01",
-      "status": "PASS",
-      "detail": "hdrBg=rgb(19, 42, 35)"
+      "name": "首帧从 0.00 秒开始",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-08",
-      "status": "PASS",
-      "detail": "borderTop=rgb(15, 118, 110)"
+      "name": "主舞台 SVG 坐标",
+      "passed": true,
+      "detail": "0 0 840 540"
     },
     {
-      "id": "V-02",
-      "status": "PASS",
-      "detail": "hud=t=2.5s / 8.0s/Layers: 3 / 3"
+      "name": "顶部配色",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-03",
-      "status": "PASS",
-      "detail": "showcaseBays=true"
+      "name": "首 340ms 自动播放超过 0.26s",
+      "passed": true,
+      "detail": 0.376
     },
     {
-      "id": "V-04",
-      "status": "PASS",
-      "detail": "vertices=24"
+      "name": "播放中热点单击到面板 DOM 更新小于 50ms",
+      "passed": true,
+      "detail": "1.10ms"
     },
     {
-      "id": "Q-02",
-      "status": "PASS",
-      "detail": "vertices=24"
+      "name": "默认中文，热点说明已翻译",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-05",
-      "status": "PASS",
-      "detail": "hotspots=2"
+      "name": "播放中切换英语，说明更新且时钟继续",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-09",
-      "status": "PASS",
-      "detail": "bookmarks=5"
+      "name": "播放期间舞台不位移",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-12",
-      "status": "PASS",
-      "detail": "hdr=14.51:1, body=13.43:1"
+      "name": "暂停后 SVG 不变",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-10",
-      "status": "PASS",
-      "detail": "1440=1440, 1280=1280"
+      "name": "归零",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-14",
-      "status": "PASS",
-      "detail": "morphChanged=true, rewindExact=true"
+      "name": "固定步长 0.1s",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "Q-05",
-      "status": "PASS",
-      "detail": "reflowDelta=0.00, clickMs=30"
+      "name": "1× 时钟",
+      "passed": true,
+      "detail": "0.990"
     },
     {
-      "id": "F-13",
-      "status": "PASS",
-      "detail": "seedChanged=true"
+      "name": "2× 时钟",
+      "passed": true,
+      "detail": "1.984"
     },
     {
-      "id": "Q-03",
-      "status": "PASS",
-      "detail": "first=Phase: Fold Zero"
+      "name": "五个时间书签",
+      "passed": true,
+      "detail": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ]
     },
     {
-      "id": "Q-04",
-      "status": "PASS",
-      "detail": "last=Phase: Star Lock"
+      "name": "启动进入 3D 材质视图",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-04",
-      "status": "PASS",
-      "detail": "bmLast=Phase: Star Lock"
+      "name": "3D 画面随时间变化且可精确回退",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-05",
-      "status": "PASS",
-      "detail": "Phase: Fold Zero->Phase: Star Lock"
+      "name": "四个 3D 视图的实际像素不同",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-02",
-      "status": "PASS",
-      "detail": "afterReset=t=0.0s / 8.0s"
+      "name": "切换英文后 3D 画面、暂停状态与进度一致",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-01",
-      "status": "PASS",
-      "detail": "clk600ms_1x=0.6s"
+      "name": "切回中文后 3D 帧不变",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-03",
-      "status": "PASS",
-      "detail": "speed=2x, 1x=0.6s, 2x=1.2s"
+      "name": "PNG 签名及像素尺寸与 3D 画布一致",
+      "passed": true,
+      "detail": [
+        2249,
+        888
+      ]
     },
     {
-      "id": "F-06",
-      "status": "PASS",
-      "detail": "hs1=Origami Cube + Acoustic Corona · 24 折叶镂空光圈与 18 阶丝绸莫尔干涉（零回流）"
+      "name": "三个 3D 图层独立生效并可还原",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-07",
-      "status": "PASS",
-      "detail": "hs2=Polygon Morph · 恒定 24 顶点五层渐缩曲线弦带形变（Triangle -> Square -> Hex -> Octa -> Star）"
+      "name": "切至 SVG 保留时间和可见状态",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-08",
-      "status": "PASS",
-      "detail": "l0Hidden=true"
+      "name": "矢量视图切换语言后保持几何与导出模式",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-09",
-      "status": "PASS",
-      "detail": "l1Hidden=true"
+      "name": "2s 回退后 SVG 完全一致",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-10",
-      "status": "PASS",
-      "detail": "l2Hidden=true"
+      "name": "三个种子均改变几何",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-07",
-      "status": "PASS",
-      "detail": "all 3 layers hidden cleanly"
+      "name": "恢复种子可重现",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "Q-06",
-      "status": "PASS",
-      "detail": "hud=Layers: 0 / 3"
+      "name": "四种显示模式",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-11",
-      "status": "PASS",
-      "detail": "file=geometricfold-11645-showcase-grid.svg, exact=true"
+      "name": "15 层折纸投影",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "Q-07",
-      "status": "PASS",
-      "detail": "bytes=44539, exact=true"
+      "name": "六个铰接面",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-06",
-      "status": "PASS",
-      "detail": "reduced=Reduced: ON"
+      "name": "展开和闭合不同",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "F-12",
-      "status": "PASS",
-      "detail": "playDisabled=true"
+      "name": "实际声波射线数量 156",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "V-11",
-      "status": "PASS",
-      "detail": "mobSW=390/390"
+      "name": "五条虚线声环",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "Q-08",
-      "status": "PASS",
-      "detail": "desk1440=1440, desk1280=1280, mob=390"
+      "name": "33 帧保持 24 个顶点",
+      "passed": true,
+      "detail": ""
     },
     {
-      "id": "Q-01",
-      "status": "PASS",
-      "detail": "consoleErr=0, pageErr=0"
+      "name": "轮廓角点 3、4、6、8、10",
+      "passed": true,
+      "detail": [
+        3,
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "name": "三个图层可全部关闭",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "导出为独立 SVG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "导出保留图层开关",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "导出图层节点等于当前帧",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "减弱动效锁定自动播放",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "减弱动效保留静态书签",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "减弱动效 8s 帧与正常 8s 帧完全一致",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "矢量切回材质可正常渲染",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "1440×900 无横向滚动",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "1280×720 无横向滚动",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "768×1024 无横向滚动",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "320×650 无横向滚动",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "390×844 无横向滚动",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "手机可触控切换英文且无横向溢出",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "手机可切回中文且书签不折行",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "手机触控热点 1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "手机触控热点 2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "系统减弱动效初次打开停在零帧",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "刷新后保留所选语言",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "未启用 WebGL 时使用 SVG",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "离线无外部请求",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "浏览器无控制台错误",
+      "passed": true,
+      "detail": []
     }
   ]
 }

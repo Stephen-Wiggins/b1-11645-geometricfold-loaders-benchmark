@@ -1,6 +1,5 @@
-# 03_solution — GeometricFold Loaders #11645 参考成品
+# 渲染结构
 
-核心模块划分：
-- `src/PolyMorphLoader.ts`：等轴测折纸立方 3D 面片投影与 24 顶点统一多边形插值引擎（三角形→正方形→六边形→八边形→五角星）。
-- `src/WaveSpinnerSvg.ts`：径向声波脉冲旋转器几何生成、固定 `viewBox` 零重排坐标构造与 `.svg` XML 序列化器。
-- `src/ShowcaseGrid.tsx`：Canvas2D 建筑制图底纹、三联并发展示网格与单体模式切换、3 图层开关、2 热点与交互响应式控制台。
+Material.tsx、paper.glsl 和 pleats.glsl 负责叠纸、声波和多边形。PolyMorphLoader.ts 使用父面和子面的共边坐标计算折叠、正投影和深度排序，按轮廓边长分配固定的 24 个采样点。WaveSpinnerSvg.tsx 生成谐波曲线、声环及叠层轮廓。ShowcaseGrid.tsx 维护展板布局、纸纹和交互。
+
+Locale.tsx 维护界面语言、文档语言和本地偏好。Studio.tsx 维护 8 秒时钟、单步、系统动效偏好与点击即时导出。浏览器端可用 window.__LOADER_DEBUG__.seekMs(2000) 定位，getState() 读取时钟。

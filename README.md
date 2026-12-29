@@ -1,19 +1,37 @@
-# GeometricFold Loaders #11645（#02634）
+# GeometricFold · 02634
 
-Visual Coding B1 基准题：`SVG + HTML5 Canvas2D + TypeScript` 构建的纯合成层折纸立方、脉冲声波与 24 顶点多边形变形无阻塞加载动效套件。
+用 Chrome 打开 `GeometricFold-02634.html`。首次打开显示简体中文。点击顶栏「中文 / EN」切换语言，窄屏显示「中 / EN」。切换时保留播放进度、预设和图层。浏览器允许本地存储时会记住选择。
 
-## 四部分同仓结构
-- `01_prompt/`：三轮委托原始需求（`prompt.md`、`prompt_evolution.md`）
-- `02_inputs/`：脱敏基准配置 `spec_11645_geometricfold_.json`、矢量蓝图 `blueprint_11645.svg`、`SHA256SUMS`
-- `03_solution/`：React 19 + TypeScript 5.8 + Vite 6 参考成品（`PolyMorphLoader.ts`、`WaveSpinnerSvg.ts`、`ShowcaseGrid.tsx`）
-- `04_rubric/`：36 项是/否 Rubric（`rubric.json`、`RUBRIC.md`）、Playwright 实测 `verify_rubric.mjs`、离线打包 `offline.mjs`、来源去重 `provenance_dedup_check.mjs`
-- `GeometricFold-02634.html`：零外网请求的离线单文件试玩包
+8 秒一个周期。先看青绿叠纸、陶橙声波与靛蓝多边形。切到 SVG 模式，点击「立方体展开图」，再从「起点」拖到「立方体」，查看六面折叠。点击任意一幅放大，再点击画面回到三联视图。左下信息按钮解释构造。手机上三幅纵向排列，图层菜单中可以切换减弱动效。
 
-## 一键运行与验收
-```bash
+顶部的 3D 和 SVG 共用一个时间轴。3D 需要 WebGL 2，「导出 PNG」保存当前舞台画面。SVG 提供可编辑的几何版本，阴影与细节有所简化。无 WebGL 2 时自动使用 SVG。
+
+空格播放或暂停，左右方向键单步 0.1 秒，指针位于输入控件时优先使用控件原有行为。点击时间书签会暂停。系统启用减弱动效时从静帧开始，手动选择书签仍然有效。「导出 SVG」保存当前矢量帧、底色、图层和几何。编辑界面、Canvas 纹理与播放控制不包含在 SVG 里。
+
+## 目录
+
+- 01_prompt 保留原始委托和需求演进。
+- 02_inputs 包含原始参考构图、数据规格和校验值。
+- 03_solution 包含 React + TypeScript 源码、依赖锁和开发说明。
+- 04_rubric 包含验收项、浏览器脚本、报告和截图。
+
+## 运行与复验
+
+在根目录执行以下命令，建议使用 Node.js 22 和 npm 10。首次安装依赖或浏览器需要联网。离线预览本身不需要安装依赖。
+
+```sh
 npm ci --prefix 03_solution
-npm run --prefix 03_solution typecheck && npm run --prefix 03_solution build
-node 04_rubric/verify_rubric.mjs --strict --report 04_rubric/rubric_report.json
-node 04_rubric/provenance_dedup_check.mjs --strict
-node 04_rubric/offline.mjs
+npm run --prefix 03_solution dev
 ```
+
+打开 http://127.0.0.1:5192/ 查看。停止开发服务后，在根目录运行以下命令复验。
+
+```sh
+node 04_rubric/verify_rubric.mjs
+```
+
+macOS 有标准路径的 Google Chrome 时直接使用。其他环境可先在 03_solution 目录执行 `npx playwright install chromium`。脚本会做类型检查和构建，重新打包离线 HTML，与原件比较 SHA-256，然后使用断网浏览器打开离线文件，刷新 04_rubric 下的报告和截图。若有失败项，进程以非零状态结束。不同版本的 Node.js、操作系统行尾或构建器可能改变字节校验值。
+
+完整自动测试需要支持 WebGL 2 的浏览器，还会模拟 WebGL 2 不可用的场景。
+
+单独重建离线文件可执行 `npm run --prefix 03_solution build && node 04_rubric/offline.mjs`。
