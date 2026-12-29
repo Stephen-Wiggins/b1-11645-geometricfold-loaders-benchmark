@@ -59,7 +59,7 @@ function create(canvas: HTMLCanvasElement) {
     paint: (state: Frame, w: number, h: number) => {
       const { mode, t, seed, layers, percent } = state;
       const ratio = soft
-        ? Math.min(Math.max(devicePixelRatio, 0.75), 0.75)
+        ? Math.min(Math.max(devicePixelRatio, 0.55), 0.55)
         : Math.min(
             Math.max(devicePixelRatio, 1.72),
             2.5,

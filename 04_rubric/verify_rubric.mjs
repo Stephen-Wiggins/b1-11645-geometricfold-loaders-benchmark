@@ -174,9 +174,10 @@ try {
     await click("play-btn");
     const [elapsed, observed] = await page.evaluate(async () => {
       const read = () => window.__LOADER_DEBUG__.getState().t;
+      while (read() === 0) await new Promise((r) => requestAnimationFrame(r));
       const a = performance.now(),
         t = read();
-      await new Promise((r) => setTimeout(r, 550));
+      await new Promise((r) => setTimeout(r, 1000));
       return [(performance.now() - a) / 1000, read() - t];
     });
     check(
