@@ -174,11 +174,19 @@ try {
     await click("play-btn");
     const [elapsed, observed] = await page.evaluate(async () => {
       const read = () => window.__LOADER_DEBUG__.getState().t;
-      while (read() === 0) await new Promise((r) => requestAnimationFrame(r));
-      const a = performance.now(),
-        t = read();
+      const nextTick = (prev) =>
+        new Promise((resolve) => {
+          const poll = () => {
+            const cur = read();
+            if (cur !== prev) resolve([performance.now(), cur]);
+            else requestAnimationFrame(poll);
+          };
+          requestAnimationFrame(poll);
+        });
+      const [a, t] = await nextTick(read());
       await new Promise((r) => setTimeout(r, 1000));
-      return [(performance.now() - a) / 1000, read() - t];
+      const [b, t2] = await nextTick(read());
+      return [(b - a) / 1000, t2 - t];
     });
     check(
       speed + "× 时钟",

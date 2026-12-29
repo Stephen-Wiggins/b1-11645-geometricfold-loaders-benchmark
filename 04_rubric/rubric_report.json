@@ -31,12 +31,12 @@
     {
       "name": "首 340ms 自动播放超过 0.26s",
       "passed": true,
-      "detail": 0.361
+      "detail": 0.388
     },
     {
       "name": "播放中热点单击到面板 DOM 更新小于 50ms",
       "passed": true,
-      "detail": "1.40ms"
+      "detail": "1.10ms"
     },
     {
       "name": "默认中文，热点说明已翻译",
@@ -71,12 +71,12 @@
     {
       "name": "1× 时钟",
       "passed": true,
-      "detail": "0.996"
+      "detail": "0.999"
     },
     {
       "name": "2× 时钟",
       "passed": true,
-      "detail": "1.991"
+      "detail": "1.996"
     },
     {
       "name": "五个时间书签",
