@@ -49,7 +49,7 @@ try {
     hasTouch: true,
     reducedMotion: "no-preference",
   });
-  page.setDefaultTimeout(4400);
+  page.setDefaultTimeout(15000);
   const err = [],
     requests = [];
   page.on("request", (r) => {

@@ -47,15 +47,24 @@ function create(canvas: HTMLCanvasElement) {
     if (!table.has(k)) table.set(k, gl.getUniformLocation(program, k));
     return table.get(k)!;
   };
+  const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+  const rendererName = String(
+    (dbg && gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) ||
+      gl.getParameter(gl.RENDERER) ||
+      "",
+  );
+  const soft = /SwiftShader|llvmpipe|Software/i.test(rendererName);
   return {
     destroy: () => gl.deleteProgram(program),
     paint: (state: Frame, w: number, h: number) => {
       const { mode, t, seed, layers, percent } = state;
-      const ratio = Math.min(
-        Math.max(devicePixelRatio, 1.72),
-        2.5,
-        Math.sqrt(2540000 / Math.max(1, w * h)),
-      );
+      const ratio = soft
+        ? Math.min(Math.max(devicePixelRatio, 0.75), 0.75)
+        : Math.min(
+            Math.max(devicePixelRatio, 1.72),
+            2.5,
+            Math.sqrt(2540000 / Math.max(1, w * h)),
+          );
       const W = Math.max(1, Math.round(w * ratio)),
         H = Math.max(1, Math.round(h * ratio));
       if (canvas.width !== W || canvas.height !== H) {
